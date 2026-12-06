@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+  <title>HABIT TRACKER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    
+    :root {
+      --bg: #0b0d12;
+      --panel: #11141b;
+      --panel-2: #151922;
+      --panel-3: #1a1e28;
+      --border: rgba(255, 255, 255, 0.06);
+      --border-light: rgba(255, 255, 255, 0.08);
+      --text: #f1f1f5;
+      --muted: #8d93a5;
+      --muted-2: #6a7080;
+
+      --purple: #8b7cf6;
+      --purple-dim: rgba(139, 124, 246, 0.15);
+      --blue: #5f8cff;
+      --blue-dim: rgba(95, 140, 255, 0.15);
+      --green: #79a86b;
+      --green-dim: rgba(121, 168, 107, 0.15);
+      --pink: #c875a8;
+      --pink-dim: rgba(200, 117, 168, 0.15);
+      --amber: #c99b3b;
+      --amber-dim: rgba(201, 155, 59, 0.15);
+
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: all 0.25s ease;
+      --font: "Vazirmatn", "Segoe UI", system-ui, sans-serif;
+    }
+
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    
+    .dashboard {
+      max-width: 1440px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 18px;
+    }
+
+   
+    .top-summary {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 180px 1fr 180px 200px;
+      gap: 16px;
+    }
+
+    .summary-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      backdrop-filter: blur(4px);
+      transition: var(--transition);
+    }
+    .summary-card:hover {
+      border-color: var(--border-light);
+    }
+
+    .summary-card .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .summary-card .value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .summary-card .sub {
+      font-size: 0.8rem;
+      color: var(--muted-2);
+      margin-top: 2px;
+    }
+
+    .summary-card.habit-title .value {
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
+    }
+    .summary-card.habit-title .sub {
+      font-size: 0.75rem;
+      display: flex;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .summary-card.habit-title .sub span {
+      color: var(--muted);
+    }
+
+    .chart-card {
+      grid-column: 2 / 3;
+      padding: 16px 20px 12px;
+      overflow: hidden;
+    }
+    .chart-card .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .chart-container {
+      width: 100%;
+      height: 70px;
+      position: relative;
+    }
+    .chart-container svg {
+      width: 100%;
+      height: 100%;
+    }
+
+
+    .kpi-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .kpi-card .value {
+      font-size: 2.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .kpi-card .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .donut-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 12px 16px;
+    }
+    .donut-card .donut-wrap {
+      width: 80px;
+      height: 80px;
+      position: relative;
+    }
+    .donut-card .donut-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .donut-card .donut-wrap .center-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .donut-card .donut-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+ 
+    .main-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 18px;
+    }
+
+   
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px 18px;
+      overflow: hidden;
+    }
+    .table-wrap .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .table-wrap .table-header h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .table-wrap .table-header .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 4px 16px;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .table-wrap .table-header .reset-btn:hover {
+      border-color: var(--purple);
+      color: var(--text);
+    }
+
+    .habit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .habit-table thead th {
+      padding: 6px 4px;
+      text-align: center;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--border);
+    }
+    .habit-table thead th.week-header {
+      font-size: 0.6rem;
+      color: var(--muted-2);
+      padding-bottom: 10px;
+    }
+    .habit-table thead th.week-header.week-1 {
+      color: var(--blue);
+    }
+    .habit-table thead th.week-header.week-2 {
+      color: var(--green);
+    }
+    .habit-table thead th.week-header.week-3 {
+      color: var(--pink);
+    }
+    .habit-table thead th.week-header.week-4 {
+      color: var(--amber);
+    }
+
+    .habit-table tbody td {
+      padding: 5px 4px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .habit-table tbody td.habit-name-cell {
+      text-align: right;
+      padding-right: 4px;
+      font-weight: 500;
+      color: var(--text);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .habit-table tbody td.habit-name-cell .icon {
+      margin-left: 6px;
+    }
+
+    .cb-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      position: relative;
+    }
+    .cb-wrap input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .cb-wrap .cb-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.02);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cb-wrap .cb-box svg {
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      transition: var(--transition);
+      stroke: #fff;
+      stroke-width: 2.5;
+      fill: none;
+    }
+    .cb-wrap input:checked+.cb-box {
+      border-color: var(--purple);
+      background: var(--purple);
+      box-shadow: 0 0 16px rgba(139, 124, 246, 0.2);
+    }
+    .cb-wrap input:checked+.cb-box svg {
+      opacity: 1;
+    }
+    .cb-wrap:hover .cb-box {
+      transform: scale(1.08);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .cb-wrap.week-1 input:checked+.cb-box {
+      border-color: var(--blue);
+      background: var(--blue);
+      box-shadow: 0 0 16px rgba(95, 140, 255, 0.2);
+    }
+    .cb-wrap.week-2 input:checked+.cb-box {
+      border-color: var(--green);
+      background: var(--green);
+      box-shadow: 0 0 16px rgba(121, 168, 107, 0.2);
+    }
+    .cb-wrap.week-3 input:checked+.cb-box {
+      border-color: var(--pink);
+      background: var(--pink);
+      box-shadow: 0 0 16px rgba(200, 117, 168, 0.2);
+    }
+    .cb-wrap.week-4 input:checked+.cb-box {
+      border-color: var(--amber);
+      background: var(--amber);
+      box-shadow: 0 0 16px rgba(201, 155, 59, 0.2);
+    }
+
+
+    .sidebar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sidebar .sidebar-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    .sidebar .total-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted-2);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar .total-stats strong {
+      color: var(--text);
+    }
+
+    .sidebar .habit-progress-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sidebar .habit-progress-item .hp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .sidebar .habit-progress-item .hp-label .hp-count {
+      color: var(--text);
+    }
+    .sidebar .habit-progress-item .hp-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .sidebar .habit-progress-item .hp-track .hp-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: var(--purple);
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+    .sidebar .habit-progress-item .hp-track .hp-fill.week-1 {
+      background: var(--blue);
+    }
+    .sidebar .habit-progress-item .hp-track .hp-fill.week-2 {
+      background: var(--green);
+    }
+    .sidebar .habit-progress-item .hp-track .hp-fill.week-3 {
+      background: var(--pink);
+    }
+    .sidebar .habit-progress-item .hp-track .hp-fill.week-4 {
+      background: var(--amber);
+    }
+
+    
+    .bottom-row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .weekly-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .weekly-wrap .weekly-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+    .weekly-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .weekly-item {
+      background: var(--panel-2);
+      border-radius: var(--radius-sm);
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .weekly-item:hover {
+      border-color: var(--border-light);
+    }
+    .weekly-item .week-label {
+      font-size: 0.65rem;
+      color: var(--muted-2);
+      margin-bottom: 4px;
+    }
+    .weekly-item .week-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .weekly-item .week-value.w1 {
+      color: var(--blue);
+    }
+    .weekly-item .week-value.w2 {
+      color: var(--green);
+    }
+    .weekly-item .week-value.w3 {
+      color: var(--pink);
+    }
+    .weekly-item .week-value.w4 {
+      color: var(--amber);
+    }
+    .weekly-item .week-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .weekly-item .week-bar .wb-fill {
+      height: 100%;
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .weekly-item .week-bar .wb-fill.w1 {
+      background: var(--blue);
+    }
+    .weekly-item .week-bar .wb-fill.w2 {
+      background: var(--green);
+    }
+    .weekly-item .week-bar .wb-fill.w3 {
+      background: var(--pink);
+    }
+    .weekly-item .week-bar .wb-fill.w4 {
+      background: var(--amber);
+    }
+
+    .notes-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .notes-wrap .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .notes-wrap .notes-header h4 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .notes-wrap .notes-header .add-note-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 2px 14px;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .notes-wrap .notes-header .add-note-btn:hover {
+      border-color: var(--purple);
+      color: var(--text);
+    }
+    .notes-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .notes-list::-webkit-scrollbar {
+      width: 3px;
+    }
+    .notes-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    .note-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text);
+      transition: var(--transition);
+    }
+    .note-item:hover {
+      border-color: var(--border-light);
+    }
+    .note-item .note-text {
+      flex: 1;
+      word-break: break-word;
+      padding-left: 8px;
+    }
+    .note-item .note-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .note-item .note-actions button {
+      background: transparent;
+      border: none;
+      color: var(--muted-2);
+      cursor: pointer;
+      font-size: 0.7rem;
+      transition: var(--transition);
+      font-family: var(--font);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .note-item .note-actions .edit-note:hover {
+      color: var(--blue);
+    }
+    .note-item .note-actions .delete-note:hover {
+      color: #e06060;
+    }
+
+   
+    @media (max-width: 1200px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+      .top-summary {
+        grid-template-columns: 1fr 1fr;
+      }
+      .top-summary .chart-card {
+        grid-column: 1 / -1;
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .sidebar .total-stats {
+        grid-column: 1 / -1;
+      }
+      .bottom-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      .top-summary {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .top-summary .chart-card {
+        grid-column: 1 / -1;
+      }
+      .summary-card {
+        padding: 12px 14px;
+      }
+      .summary-card .value {
+        font-size: 1.4rem;
+      }
+      .kpi-card .value {
+        font-size: 1.8rem;
+      }
+      .table-wrap {
+        padding: 12px;
+        overflow-x: auto;
+      }
+      .habit-table {
+        font-size: 0.7rem;
+        min-width: 700px;
+      }
+      .habit-table thead th,
+      .habit-table tbody td {
+        padding: 4px 2px;
+      }
+      .cb-wrap {
+        width: 18px;
+        height: 18px;
+      }
+      .cb-wrap .cb-box {
+        width: 15px;
+        height: 15px;
+      }
+      .cb-wrap .cb-box svg {
+        width: 10px;
+        height: 10px;
+      }
+      .sidebar {
+        grid-template-columns: 1fr;
+      }
+      .weekly-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .donut-card .donut-wrap {
+        width: 60px;
+        height: 60px;
+      }
+      .donut-card .donut-wrap .center-text {
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-summary {
+        grid-template-columns: 1fr;
+      }
+      .top-summary .chart-card {
+        grid-column: 1;
+      }
+      .summary-card.habit-title {
+        grid-column: 1;
+      }
+      .weekly-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .notes-list {
+        max-height: 100px;
+      }
+    }
+
+    .scroll-x {
+      overflow-x: auto;
+    }
+    .scroll-x::-webkit-scrollbar {
+      height: 4px;
+    }
+    .scroll-x::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard" id="app">
+
+  
+    <div class="top-summary">
+      <div class="summary-card habit-title">
+        <div class="label">HABIT TRACKER</div>
+        <div class="value">year 2024</div>
+        <div class="sub">
+          <span>month June</span>
+          <span>·</span>
+          <span>30 day</span>
+        </div>
+      </div>
+
+
+      <div class="summary-card chart-card">
+        <div class="label">daily progress </div>
+        <div class="chart-container" id="dailyChart">
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8b7cf6" stop-opacity="0.3" />
+                <stop offset="100%" stop-color="#8b7cf6" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <polyline id="chartLine" points="" stroke="#8b7cf6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon id="chartArea" points="" fill="url(#areaGrad)" />
+          </svg>
+        </div>
+      </div>
+
+
+      <div class="summary-card kpi-card">
+        <div class="value" id="overallPercent">70.4%</div>
+        <div class="label">progress</div>
+      </div>
+
+      <div class="summary-card donut-card">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6" />
+            <circle id="donutCircle" cx="30" cy="30" r="24" fill="none" stroke="#8b7cf6" stroke-width="6"
+            stroke-linecap="round"
+            stroke-dasharray="150.8"
+            stroke-dashoffset="150.8"
+            transform="rotate(-90 30 30)" />
+          </svg>
+          <div class="center-text" id="donutPercent">70%</div>
+        </div>
+        <div class="donut-label"> done 💻</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3> you most done it</h3>
+          <button class="reset-btn" id="resetAllBtn">reset</button>
+        </div>
+        <div class="scroll-x">
+          <table class="habit-table" id="habitTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sidebar" id="sidebar">
+        <div class="sidebar-title">progress</div>
+        <div class="total-stats">
+          <span> you done it</span>
+          <span><strong id="doneCount">0</strong> / <span id="totalCount">0</span></span>
+        </div>
+        <div id="sidebarProgress"></div>
+      </div>
+    </div>
+
+
+    <div class="bottom-row">
+      <div class="weekly-wrap">
+        <div class="weekly-title">weekly progress </div>
+        <div class="weekly-grid" id="weeklyGrid"></div>
+      </div>
+
+
+      <div class="notes-wrap">
+        <div class="notes-header">
+          <h4>note</h4>
+          <button class="add-note-btn" id="addNoteBtn">+ new note </button>
+        </div>
+        <div class="notes-list" id="notesList"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+   
+    const HABITS_DATA = [
+      { id: 1, icon: '💻', title: '2 hours programing' },
+      { id: 2, icon: '🥊', title: '2 hours boxing' },
+      { id: 3, icon: '🛏️', title: '8 hours sleep' },
+      { id: 4, icon: '🚿', title: '00:30 hours take a shower and brushing my teeth' },
+      { id: 5, icon: '🧘', title: '2 houers learn english' },
+      { id: 6, icon: '✈️', title: '1 hours learn germany' },
+      { id: 7, icon: '🧠', title: '1 hours study my schools lessons ' },
+      { id: 8, icon: '💪', title: '00:30 hours exercising' },
+      { id: 9, icon: '💻', title: ' check the box if you done all of the work' },
+    ];
+
+    const DAYS = 30;
+    const WEEK_NAMES = ['week 1', 'week 2', 'week 3', 'week 4'];
+    const WEEK_COLORS = ['week-1', 'week-2', 'week-3', 'week-4'];
+    const WEEK_COLOR_VALUES = ['#5f8cff', '#79a86b', '#c875a8', '#c99b3b'];
+    const DAY_LABELS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
+
+   
+    let habits = [];
+    let notes = [];
+    let year = 2024;
+    let month = 'June';
+
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => document.querySelectorAll(s);
+
+    const tableHead = $('#tableHead');
+    const tableBody = $('#tableBody');
+    const sidebarProgress = $('#sidebarProgress');
+    const doneCount = $('#doneCount');
+    const totalCount = $('#totalCount');
+    const overallPercent = $('#overallPercent');
+    const donutPercent = $('#donutPercent');
+    const donutCircle = $('#donutCircle');
+    const weeklyGrid = $('#weeklyGrid');
+    const notesList = $('#notesList');
+    const dailyChartLine = $('#chartLine');
+    const dailyChartArea = $('#chartArea');
+    const totalDaysLabel = $('#totalDaysLabel');
+
+    
+    function saveState() {
+      const data = {
+        habits: habits.map(h => ({ id: h.id, days: h.days })),
+        notes: notes,
+        year: year,
+        month: month,
+      };
+      localStorage.setItem('habitTrackerData', JSON.stringify(data));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem('habitTrackerData');
+      if (!raw) return false;
+      try {
+        const data = JSON.parse(raw);
+
+        const habitMap = {};
+        HABITS_DATA.forEach(h => habitMap[h.id] = h);
+        habits = data.habits.map(h => ({
+          ...habitMap[h.id],
+          days: h.days || new Array(DAYS).fill(false),
+        })).filter(h => h.title);
+
+        HABITS_DATA.forEach(h => {
+          if (!habits.find(x => x.id === h.id)) {
+            habits.push({ ...h, days: new Array(DAYS).fill(false) });
+          }
+        });
+        notes = data.notes || [];
+        year = data.year || 2024;
+        month = data.month || 'June';
+        return true;
+      } catch { return false; }
+    }
+
+        function initData() {
+      const loaded = loadState();
+      if (!loaded) {
+        habits = HABITS_DATA.map(h => ({
+          ...h,
+          days: new Array(DAYS).fill(false),
+        }));
+        notes = [
+          { id: 1, text: '⭐ شهریه باشگاه' },
+          { id: 2, text: '📅 برنامه‌ریزی' },
+          { id: 3, text: '🔔 یادآوری' },
+        ];
+        year = 2024;
+        month = 'June';
+      }
+
+      habits.forEach(h => {
+        if (!h.days || h.days.length !== DAYS) {
+          h.days = new Array(DAYS).fill(false);
+        }
+      });
+  
+      let maxId = notes.reduce((max, n) => Math.max(max, n.id || 0), 0);
+      notes.forEach(n => { if (!n.id) n.id = ++maxId; });
+      saveState();
+    }
+
+    function resetAll() {
+      if (!confirm(' are you sure')) return;
+      habits.forEach(h => h.days = new Array(DAYS).fill(false));
+      notes = [];
+      saveState();
+      renderAll();
+    }
+
+    
+    function renderTable() {
+      let headHTML = '<tr><th class="habit-name-cell" style="text-align:right;padding-right:8px;">habit</th>';
+      for (let w = 0; w < 4; w++) {
+        const cls = WEEK_COLORS[w];
+        headHTML += `<th class="week-header ${cls}" colspan="7">${WEEK_NAMES[w]}</th>`;
+      }
+      headHTML += '</tr><tr><th style="text-align:right;padding-right:8px;"></th>';
+      for (let w = 0; w < 4; w++) {
+        for (let d = 0; d < 7; d++) {
+          headHTML += `<th>${DAY_LABELS[d]}</th>`;
+        }
+      }
+      headHTML += '</tr>';
+      tableHead.innerHTML = headHTML;
+
+      let bodyHTML = '';
+      habits.forEach((habit, hi) => {
+        bodyHTML += `<tr>`;
+        bodyHTML += `<td class="habit-name-cell"><span class="icon">${habit.icon}</span> ${habit.title}</td>`;
+        for (let w = 0; w < 4; w++) {
+          for (let d = 0; d < 7; d++) {
+            const dayIndex = w * 7 + d;
+            const checked = habit.days[dayIndex] || false;
+            const cls = WEEK_COLORS[w];
+            bodyHTML += `<td>
+                <label class="cb-wrap ${cls}">
+                  <input type="checkbox" data-habit="${habit.id}" data-day="${dayIndex}" ${checked ? 'checked' : ''} />
+                  <span class="cb-box"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </label>
+              </td>`;
+          }
+        }
+        bodyHTML += `</tr>`;
+      });
+      tableBody.innerHTML = bodyHTML;
+
+      // Attach events
+      tableBody.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', function() {
+          const habitId = parseInt(this.dataset.habit);
+          const day = parseInt(this.dataset.day);
+          const habit = habits.find(h => h.id === habitId);
+          if (habit) {
+            habit.days[day] = this.checked;
+            saveState();
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function renderSidebar() {
+      let totalDone = 0;
+      let totalAll = 0;
+      let html = '';
+      habits.forEach((h, idx) => {
+        const done = h.days.filter(Boolean).length;
+        const pct = Math.round((done / DAYS) * 100);
+        totalDone += done;
+        totalAll += DAYS;
+        const cls = WEEK_COLORS[idx % 4];
+        html += `<div class="habit-progress-item">
+            <div class="hp-label">
+              <span>${h.icon} ${h.title}</span>
+              <span class="hp-count">${done}/${DAYS}</span>
+            </div>
+            <div class="hp-track">
+              <div class="hp-fill ${cls}" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      });
+      sidebarProgress.innerHTML = html;
+      doneCount.textContent = totalDone;
+      totalCount.textContent = totalAll;
+    }
+
+    function renderOverall() {
+      let totalDone = 0;
+      let totalAll = 0;
+      habits.forEach(h => {
+        totalDone += h.days.filter(Boolean).length;
+        totalAll += DAYS;
+      });
+      const pct = totalAll === 0 ? 0 : Math.round((totalDone / totalAll) * 100);
+      overallPercent.textContent = pct + '%';
+      donutPercent.textContent = pct + '%';
+      const circumference = 150.8;
+      const offset = circumference - (circumference * pct / 100);
+      donutCircle.style.strokeDashoffset = offset;
+    }
+
+    function renderWeekly() {
+      let html = '';
+      for (let w = 0; w < 4; w++) {
+        let done = 0;
+        let total = 0;
+        habits.forEach(h => {
+          for (let d = w * 7; d < Math.min((w + 1) * 7, DAYS); d++) {
+            total++;
+            if (h.days[d]) done++;
+          }
+        });
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        const cls = WEEK_COLORS[w];
+        const color = WEEK_COLOR_VALUES[w];
+        html += `<div class="weekly-item">
+            <div class="week-label">${WEEK_NAMES[w]}</div>
+            <div class="week-value ${cls}">${pct}%</div>
+            <div class="week-bar">
+              <div class="wb-fill ${cls}" style="width:${pct}%;background:${color};"></div>
+            </div>
+          </div>`;
+      }
+      weeklyGrid.innerHTML = html;
+    }
+
+    function renderNotes() {
+      let html = '';
+      notes.forEach(n => {
+        html += `<div class="note-item" data-id="${n.id}">
+            <span class="note-text">${n.text}</span>
+            <div class="note-actions">
+              <button class="edit-note" data-id="${n.id}">✎</button>
+              <button class="delete-note" data-id="${n.id}">✕</button>
+            </div>
+          </div>`;
+      });
+      notesList.innerHTML = html;
+
+      // Events
+      notesList.querySelectorAll('.delete-note').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const id = parseInt(this.dataset.id);
+          notes = notes.filter(n => n.id !== id);
+          saveState();
+          renderNotes();
+        });
+      });
+      notesList.querySelectorAll('.edit-note').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const id = parseInt(this.dataset.id);
+          const note = notes.find(n => n.id === id);
+          if (!note) return;
+          const newText = prompt('edit note', note.text);
+          if (newText !== null && newText.trim() !== '') {
+            note.text = newText.trim();
+            saveState();
+            renderNotes();
+          }
+        });
+      });
+    }
+
+    function renderDailyChart() {
+      const dailyPcts = [];
+      for (let d = 0; d < DAYS; d++) {
+        let done = 0;
+        habits.forEach(h => { if (h.days[d]) done++; });
+        dailyPcts.push(habits.length === 0 ? 0 : Math.round((done / habits.length) * 100));
+      }
+
+      const svg = document.querySelector('#dailyChart svg');
+      const w = 300,
+        h = 60;
+      const padding = 6;
+      const chartW = w - padding * 2;
+      const chartH = h - padding * 2;
+      const step = chartW / (DAYS - 1 || 1);
+
+      let points = '';
+      let areaPoints = '';
+      for (let i = 0; i < DAYS; i++) {
+        const x = padding + i * step;
+        const y = padding + chartH - (dailyPcts[i] / 100) * chartH;
+        points += `${x},${y} `;
+        areaPoints += `${x},${y} `;
+      }
+      // Close area
+      const lastX = padding + (DAYS - 1) * step;
+      areaPoints += `${lastX},${padding + chartH} ${padding},${padding + chartH}`;
+
+      const line = document.getElementById('chartLine');
+      const area = document.getElementById('chartArea');
+      line.setAttribute('points', points.trim());
+      area.setAttribute('points', areaPoints.trim());
+    }
+
+    function renderAll() {
+      renderTable();
+      renderSidebar();
+      renderOverall();
+      renderWeekly();
+      renderNotes();
+      renderDailyChart();
+      totalDaysLabel.textContent = DAYS + ' روز';
+    }
+
+   
+    document.getElementById('addNoteBtn').addEventListener('click', function() {
+      const text = prompt(' new note');
+      if (text && text.trim() !== '') {
+        const maxId = notes.reduce((max, n) => Math.max(max, n.id || 0), 0);
+        notes.push({ id: maxId + 1, text: text.trim() });
+        saveState();
+        renderNotes();
+      }
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+    initData();
+    renderAll();
+
+ 
+    console.log('✅ Habit Tracker loaded successfully!');
+  </script>
+
+</body>
+</html>
