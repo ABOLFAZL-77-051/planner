@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سیستم مدیریت FARAH</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+<style>
+  :root {
+    --primary: #5B3A8E; --primary-light: #7A5BAF; --primary-bg: #F4F0FA;
+    --text-dark: #333; --text-muted: #888; --success: #28a745;
+    --warning: #ffc107; --danger: #dc3545;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+  body { background: var(--primary-bg); color: var(--text-dark); height: 100vh; overflow: hidden; }
+  .hidden { display: none !important; }
+
+  /* ==== صفحه لاگین ==== */
+  #loginPage { display: flex; height: 100vh; background: linear-gradient(135deg, #f8f6fb 0%, #e8e0f5 100%); align-items: center; justify-content: center; }
+  .login-container { display: flex; background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(91, 58, 142, 0.15); overflow: hidden; width: 900px; max-width: 95%; height: 600px; }
+  .login-left { flex: 1; background: url('https://www.transparenttextures.com/patterns/cubes.png') var(--primary-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; position: relative; }
+  .login-left::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 150px; background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg"><path fill="%235B3A8E" fill-opacity="0.1" d="M0,192L48,176C96,160,192,128,288,138.7C384,149,480,203,576,208C672,213,768,171,864,154.7C960,139,1056,149,1152,165.3C1248,181,1344,203,1392,213.3L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>'); background-size: cover; }
+  .logo-icon { font-size: 80px; color: var(--primary); margin-bottom: 20px; }
+  .login-left h1 { font-size: 40px; color: var(--primary); letter-spacing: 2px; margin-bottom: 10px; }
+  .login-left p { color: var(--text-muted); font-size: 16px; }
+  .login-right { flex: 1; padding: 50px; display: flex; flex-direction: column; justify-content: center; }
+  .login-right h2 { color: var(--primary); margin-bottom: 10px; text-align: center; }
+  .login-right p { color: var(--text-muted); text-align: center; margin-bottom: 30px; font-size: 14px; }
+  
+  .input-group { position: relative; margin-bottom: 20px; }
+  .input-group i { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+  .input-group input { width: 100%; padding: 15px 45px 15px 15px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; outline: none; transition: 0.3s; }
+  .input-group input:focus { border-color: var(--primary); }
+  .btn-primary { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .error-msg { color: var(--danger); text-align: center; margin-top: 15px; font-size: 14px; }
+
+  /* ==== داشبورد ==== */
+  #dashboard { display: flex; height: 100vh; }
+  .sidebar { width: 250px; background: var(--primary); color: white; display: flex; flex-direction: column; padding-top: 20px; flex-shrink: 0; }
+  .sidebar-logo { font-size: 24px; font-weight: bold; text-align: center; padding: 20px; letter-spacing: 2px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+  .nav-item { padding: 15px 25px; display: flex; align-items: center; gap: 15px; color: rgba(255,255,255,0.7); text-decoration: none; transition: 0.3s; cursor: pointer; }
+  .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: white; border-right: 4px solid white; }
+  .nav-item i { font-size: 18px; width: 20px; text-align: center; }
+
+  .main-content { flex: 1; display: flex; flex-direction: column; background: #f8f9fa; overflow-y: auto; min-width: 0; }
+  .topbar { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 10; }
+  .topbar h2 { font-size: 18px; color: var(--text-dark); display: flex; align-items: center; gap: 10px; }
+  .topbar .user-info { display: flex; align-items: center; gap: 15px; font-size: 14px; color: var(--text-muted); }
+  .logout-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 18px; }
+  
+  .content-area { padding: 30px; flex: 1; }
+  .panel { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); margin-bottom: 20px; overflow-x: auto; }
+  .panel h3 { font-size: 16px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; color: var(--primary); }
+
+  /* ==== تب فروش ==== */
+  .search-bar { background: white; padding: 10px 20px; border-radius: 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+  .search-bar input { border: none; outline: none; flex: 1; font-size: 15px; }
+  .search-bar i { color: var(--text-muted); }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+  .product-card { background: white; border-radius: 15px; padding: 15px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.03); transition: 0.3s; position: relative; }
+  .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(91, 58, 142, 0.1); }
+  .product-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin: 0 auto 15px; border: 3px solid #f0f0f0; display:flex; align-items:center; justify-content:center; font-size:50px; background:#f9f9f9; }
+  .product-title { font-weight: bold; font-size: 15px; margin-bottom: 5px; }
+  .product-price { color: var(--text-muted); font-size: 13px; margin-bottom: 15px; }
+  .add-btn { background: var(--primary-bg); color: var(--primary); border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: 0.3s; }
+  .add-btn:hover:not(:disabled) { background: var(--primary); color: white; }
+  .add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* سبد خرید */
+  .cart-section { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+  .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+  .cart-header h3 { font-size: 16px; display: flex; align-items: center; gap: 10px; margin: 0; }
+  table { width: 100%; border-collapse: collapse; text-align: right; }
+  th { color: var(--text-muted); font-size: 13px; padding: 10px; font-weight: normal; background: #fafafa; white-space: nowrap; }
+  td { padding: 12px 10px; font-size: 14px; border-bottom: 1px solid #eee; }
+  .delete-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 16px; }
+  .cart-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; }
+  .total-price { font-size: 18px; font-weight: bold; color: var(--text-dark); }
+  .total-price span { color: var(--primary); }
+  .checkout-btn { background: var(--primary); color: white; border: none; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 15px; transition: 0.3s; }
+  .checkout-btn:hover { background: var(--primary-light); }
+
+  /* ==== تب انبار ==== */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: white; border-radius: 15px; padding: 18px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+  .stat-icon { width: 46px; height: 46px; border-radius: 50%; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 12px; }
+  .stat-value { font-size: 20px; font-weight: bold; margin-bottom: 4px; }
+  .stat-label { font-size: 13px; color: var(--text-muted); }
+  .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; display: inline-block; }
+  .status-ok { background: #e8f5e9; color: var(--success); }
+  .status-low { background: #fff8e1; color: #f57c00; }
+  .warehouse-filters { display: flex; gap: 15px; margin-bottom: 20px; }
+  .filter-input { flex: 1; background: white; padding: 12px 20px; border-radius: 10px; border: 1px solid #eee; outline: none; }
+
+  /* ==== تب حسابداری و گزارشات ==== */
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .fld { padding: 11px 14px; border: 1px solid #ddd; border-radius: 10px; outline: none; font-size: 14px; background: white; flex: 1; min-width: 130px; }
+  .fld:focus { border-color: var(--primary); }
+  .btn { background: var(--primary); color: white; border: none; padding: 11px 24px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; }
+  .btn:hover { background: var(--primary-light); }
+  .btn.dng { background: var(--danger); }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .pos { color: var(--success); }
+  .neg { color: var(--danger); }
+  .note { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+  .lbl { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 3px; }
+  .grp { flex: 1; min-width: 130px; }
+  .grp .fld { width: 100%; }
+
+  /* ==== تقویم ==== */
+  .clock-display { text-align: center; padding: 20px; margin-bottom: 20px; }
+  .clock-time { font-size: 50px; font-weight: bold; color: var(--primary); letter-spacing: 2px; }
+  .clock-date { font-size: 18px; color: var(--text-muted); margin-top: 10px; }
+  
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+  .cal-header { font-weight: bold; color: var(--primary); padding: 10px 0; background: var(--primary-bg); border-radius: 5px; }
+  .cal-day { padding: 15px 0; background: #fafafa; border-radius: 5px; cursor: pointer; transition: 0.2s; }
+  .cal-day:hover { background: #eee; }
+  .cal-day.today { background: var(--success); color: white; font-weight: bold; }
+  .cal-day.empty { background: transparent; cursor: default; }
+
+  /* ========================================= */
+  /* ==== مودال‌ها ==== */
+  /* ========================================= */
+  .modal { position: fixed; inset: 0; background: rgba(30,15,60,.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 14px; }
+  .modal-box { background: #fff; border-radius: 16px; padding: 22px; max-width: 440px; width: 100%; max-height: 94vh; overflow-y: auto; }
+  
+  #invoicePaper { font-size: 14px; }
+  .inv-head { text-align: center; border-bottom: 2px dashed #ccc; padding-bottom: 12px; margin-bottom: 12px; }
+  .inv-head h2 { color: var(--primary); font-size: 22px; }
+  .inv-meta { display: flex; justify-content: space-between; font-size: 13px; color: #555; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+  .inv-total { display: flex; justify-content: space-between; font-weight: bold; font-size: 17px; padding: 14px 0; border-top: 2px solid var(--primary); margin-top: 6px; }
+  .inv-foot { text-align: center; border-top: 2px dashed #ccc; padding-top: 12px; font-size: 13px; color: #555; line-height: 2; }
+  .inv-foot b { color: var(--primary); letter-spacing: 1px; }
+  .inv-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .inv-actions .btn { flex: 1; }
+  .inv-actions .btn.sec { background: var(--primary-bg); color: var(--primary); }
+
+  @media print {
+    body { overflow: visible; height: auto; }
+    body * { visibility: hidden; }
+    #invoicePaper, #invoicePaper * { visibility: visible; }
+    #invoicePaper { position: absolute; top: 0; right: 0; left: 0; padding: 20px; }
+    .modal { background: none; }
+    .inv-actions { display: none; }
+  }
+
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); color: white; padding: 13px 28px; border-radius: 10px; z-index: 1000; display: none; font-size: 15px; max-width: 92%; text-align: center; }
+</style>
+
+<style>
+/* FARAH Assistant Chatbot */
+#farahChatLauncher{
+  position:fixed;bottom:22px;left:22px;z-index:2000;border:0;border-radius:50px;
+  padding:14px 19px;background:linear-gradient(135deg,#2563eb,#6d28d9);color:#fff;
+  box-shadow:0 12px 35px #1e3a8a45;cursor:pointer;font:inherit;font-weight:700;
+}
+#farahChatPanel{
+  position:fixed;left:22px;bottom:84px;width:min(365px,calc(100vw - 28px));height:490px;
+  max-height:calc(100vh - 115px);z-index:2000;background:#fff;border:1px solid #e2e8f0;
+  border-radius:20px;box-shadow:0 22px 70px #0f172a35;display:none;overflow:hidden;
+  direction:rtl;color:#0f172a;font-family:inherit;
+}
+#farahChatPanel.open{display:flex;flex-direction:column}
+.farah-chat-head{padding:15px 16px;background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;
+  display:flex;align-items:center;justify-content:space-between}
+.farah-chat-head strong{display:block;font-size:15px}
+.farah-chat-head small{opacity:.85;font-size:11px}
+#farahChatClose{background:#ffffff24;color:#fff;border:0;border-radius:9px;padding:6px 10px;cursor:pointer}
+#farahChatMessages{flex:1;overflow-y:auto;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
+.farah-msg{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.9}
+.farah-msg.bot{align-self:flex-start;background:#fff;border:1px solid #e2e8f0;border-bottom-left-radius:4px}
+.farah-msg.user{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:4px}
+.farah-chat-suggestions{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#fff;border-top:1px solid #e2e8f0}
+.farah-chat-suggestions button{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:20px;padding:6px 9px;font:inherit;font-size:11px;cursor:pointer}
+.farah-chat-form{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #e2e8f0}
+#farahChatInput{min-width:0;flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:11px;font:inherit;font-size:13px;outline:none}
+#farahChatInput:focus{border-color:#6366f1}
+#farahChatSend{border:0;border-radius:12px;background:#4f46e5;color:#fff;padding:0 15px;font:inherit;cursor:pointer}
+/* Dashboard assistant shortcut and day/night modes */
+.sidebar-tools{padding:14px 16px 20px;margin-top:auto;border-top:1px solid #ffffff24;display:grid;gap:9px}
+.sidebar-tool-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:1px solid #ffffff45;background:#ffffff12;color:#fff;border-radius:11px;padding:10px 12px;font:inherit;cursor:pointer;transition:.2s}
+.sidebar-tool-btn:hover{background:#ffffff25}
+#farahChatLauncher{display:none!important}
+#farahChatPanel{left:auto;right:270px;bottom:20px}
+.report-chart-wrap{background:var(--panel-bg,#fff);border:1px solid var(--line-color,#eee);border-radius:14px;padding:18px;margin-bottom:20px}
+.report-bars{display:flex;align-items:flex-end;gap:12px;min-height:210px;padding:15px 8px 0;border-bottom:1px solid var(--line-color,#ddd)}
+.report-bar-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:200px;gap:7px}
+.report-bar{width:min(48px,80%);min-height:3px;background:linear-gradient(180deg,#8b5cf6,#5B3A8E);border-radius:8px 8px 2px 2px;transition:height .25s}
+.report-bar-value{font-size:11px;color:var(--text-muted);text-align:center;overflow-wrap:anywhere}
+.report-bar-label{font-size:11px;color:var(--text-muted);text-align:center;white-space:nowrap}
+body.dark-mode{--primary-bg:#151322;--text-dark:#f2effa;--text-muted:#b8b2c9;--panel-bg:#211e30;--line-color:#39334c;background:#151322;color:var(--text-dark)}
+body.dark-mode .main-content{background:#171525}
+body.dark-mode .topbar,body.dark-mode .panel,body.dark-mode .stat-card,body.dark-mode .product-card,body.dark-mode .cart-section,body.dark-mode .search-bar,body.dark-mode .report-chart-wrap{background:#211e30;color:#f2effa}
+body.dark-mode th{background:#2a263b;color:#c7c0d9}
+body.dark-mode td{border-color:#39334c}
+body.dark-mode .fld,body.dark-mode .input-group input,body.dark-mode .filter-input{background:#2a263b;color:#f2effa;border-color:#48415e}
+body.dark-mode .farah-chat-head{color:#fff}
+@media(max-width:700px){#farahChatPanel{right:12px;left:12px;bottom:12px;width:auto}.sidebar{width:190px}.sidebar-tool-btn{font-size:12px}}
+@media(max-width:480px){#farahChatLauncher{left:12px;bottom:12px;padding:12px 15px}#farahChatPanel{left:10px;bottom:72px;width:calc(100vw - 20px);height:min(490px,calc(100vh - 90px))}}
+</style>
+
+</head>
+<body>
+
+  <!-- ==================== صفحه لاگین ==================== -->
+  <div id="loginPage">
+    <div class="login-container">
+      <div class="login-left">
+        <i class="fas fa-chart-bar logo-icon"></i>
+        <h1>FARAH</h1>
+        <p>سیستم حسابداری و مدیریت انبار</p>
+      </div>
+      <div class="login-right">
+        <h2>ورود به سیستم</h2>
+        <p>لطفاً اطلاعات خود را وارد کنید</p>
+        <div class="input-group"><i class="fas fa-user"></i><input type="text" id="username" placeholder="نام کاربری"></div>
+        <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter') login()"></div>
+        <button class="btn-primary" onclick="login()">ورود</button>
+        <div id="loginError" class="error-msg hidden"></div>
+        <div style="margin-top: 20px; font-size: 12px; color: #999; text-align: center;" id="loginHint">راهنما: 5678 | 5678</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== داشبورد ==================== -->
+  <div id="dashboard" class="hidden">
+    <aside class="sidebar">
+      <div class="sidebar-logo" id="sidebarShopName">FARAH</div>
+      <nav id="sidebarNav"></nav>
+      <div class="sidebar-tools">
+        <button class="sidebar-tool-btn" type="button" onclick="openFarahAssistant()"><i class="fas fa-robot"></i><span>دستیار FARAH</span></button>
+        <button class="sidebar-tool-btn" type="button" id="themeToggle" onclick="toggleTheme()"><i class="fas fa-moon"></i><span>مود شب</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h2 id="pageTitle"></h2>
+        <div class="user-info">
+          <span id="userRoleText">کاربر: مدیر</span>
+          <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+      </header>
+      <div class="content-area" id="content"></div>
+    </main>
+  </div>
+
+  <!-- ==================== مودال فاکتور ==================== -->
+  <div id="invoiceModal" class="modal hidden">
+    <div class="modal-box" id="invoiceBox"></div>
+  </div>
+
+  <!-- ==================== مودال قفل تنظیمات ==================== -->
+  <div id="gateModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="color:var(--primary);margin-bottom:6px; display:flex; align-items:center; gap:8px;"><i class="fas fa-lock"></i> ورود به تنظیمات</h3>
+      <p class="note" style="margin-bottom:14px">این بخش رمز عبور جداگانه دارد.</p>
+      <div class="input-group"><i class="fas fa-user"></i><input type="text" id="gateU" placeholder="نام کاربری تنظیمات"></div>
+      <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="gateP" placeholder="رمز تنظیمات" onkeydown="if(event.key==='Enter') gateOk()"></div>
+      <div id="gateErr" class="error-msg hidden" style="margin:0 0 12px"></div>
+      <div class="row" style="margin:0;">
+        <button class="btn" style="flex:1" onclick="gateOk()">ورود</button>
+        <button class="btn" style="flex:1; background:var(--primary-bg); color:var(--primary);" onclick="document.getElementById('gateModal').classList.add('hidden')">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+  // ==========================================
+  // پایگاه داده
+  // ==========================================
+  const DEFAULT_DB = {
+    shopName: 'پیتزا فراه',
+    loginUser: '5678', loginPass: '5678',
+    settingsUser: 'admin', settingsPass: 'admin123',
+    inventory: [
+      { id: 1, name: 'پیتزا پپرونی', category: 'غذا', type: 'product', price: 150000, buy: 90000, stock: 100, icon: '🍕', unit: 'عدد', recipe: [{ matId: 101, amount: 200 }, { matId: 102, amount: 50 }, { matId: 104, amount: 1 }] },
+      { id: 2, name: 'پیتزا مخلوط', category: 'غذا', type: 'product', price: 130000, buy: 80000, stock: 100, icon: '🍕', unit: 'عدد', recipe: [{ matId: 101, amount: 150 }, { matId: 103, amount: 70 }, { matId: 104, amount: 1 }] },
+      { id: 3, name: 'نوشابه', category: 'نوشیدنی', type: 'product', price: 20000, buy: 10000, stock: 50, icon: '🥤', unit: 'عدد', recipe: [] },
+      { id: 101, name: 'پنیر پیتزا', category: 'مواد اولیه', type: 'raw', price: 0, buy: 45000, stock: 10000, icon: '🧀', unit: 'گرم', recipe: [] },
+      { id: 102, name: 'قارچ', category: 'مواد اولیه', type: 'raw', price: 0, buy: 35000, stock: 5000, icon: '🍄', unit: 'گرم', recipe: [] },
+      { id: 103, name: 'گوشت چرخ‌کرده', category: 'مواد اولیه', type: 'raw', price: 0, buy: 60000, stock: 5000, icon: '🥩', unit: 'گرم', recipe: [] },
+      { id: 104, name: 'نان پیتزا', category: 'مواد اولیه', type: 'raw', price: 0, buy: 5000, stock: 100, icon: '🫓', unit: 'عدد', recipe: [] }
+    ],
+    staff: [
+      { id: 1, name: 'علی رضایی', role: 'آشپز', salary: 12000000 },
+      { id: 2, name: 'مریم احمدی', role: 'صندوق‌دار', salary: 9000000 }
+    ],
+    sales: [],
+    purchases: [],
+    invoiceCounter: 1000
+  };
+
+  let db = {};
+  
+  function loadDB() {
+    try {
+      const saved = localStorage.getItem('farah_db_v5');
+      if (saved) db = JSON.parse(saved);
+      else { db = JSON.parse(JSON.stringify(DEFAULT_DB)); saveDB(); }
+    } catch(e) {
+      db = JSON.parse(JSON.stringify(DEFAULT_DB));
+    }
+  }
+  function saveDB() { localStorage.setItem('farah_db_v5', JSON.stringify(db)); }
+
+  let cart = {}; 
+  let currentTab = 'accounting';
+  let isSettingsUnlocked = false;
+
+  // ==========================================
+  // ورود و منو
+  // ==========================================
+  function login() {
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value.trim();
+    const errorMsg = document.getElementById('loginError');
+
+    if (user === db.loginUser && pass === db.loginPass) {
+      errorMsg.classList.add('hidden');
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      document.getElementById('sidebarShopName').textContent = db.shopName;
+      renderSidebar(); switchTab('accounting');
+    } else {
+      errorMsg.textContent = 'نام کاربری یا رمز عبور اشتباه است!';
+      errorMsg.classList.remove('hidden');
+    }
+  }
+
+  function logout() {
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('loginPage').classList.remove('hidden');
+    cart = {}; isSettingsUnlocked = false;
+  }
+
+  function toggleTheme() {
+    const dark = document.body.classList.toggle('dark-mode');
+    try { localStorage.setItem('farahTheme', dark ? 'dark' : 'light'); } catch(e) {}
+    updateThemeButton();
+  }
+  function updateThemeButton() {
+    const btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    const dark = document.body.classList.contains('dark-mode');
+    btn.innerHTML = dark ? '<i class="fas fa-sun"></i><span>مود روز</span>' : '<i class="fas fa-moon"></i><span>مود شب</span>';
+  }
+  try { if (localStorage.getItem('farahTheme') === 'dark') document.body.classList.add('dark-mode'); } catch(e) {}
+
+  function renderSidebar() {
+    const nav = document.getElementById('sidebarNav');
+    const menus = [
+      { id: 'dashboard', icon: 'fa-home', title: 'داشبورد' },
+      { id: 'accounting', icon: 'fa-calculator', title: 'حسابداری' },
+      { id: 'sales', icon: 'fa-shopping-cart', title: 'فروش' },
+      { id: 'warehouse', icon: 'fa-warehouse', title: 'موجودی انبار' },
+      { id: 'reports', icon: 'fa-chart-bar', title: 'گزارشات' },
+      { id: 'calendar', icon: 'fa-clock', title: 'تقویم و ساعت' },
+      { id: 'settings', icon: 'fa-cog', title: 'تنظیمات' }
+    ];
+    nav.innerHTML = menus.map(m => `
+      <a class="nav-item ${currentTab === m.id ? 'active' : ''}" onclick="switchTab('${m.id}')">
+        <i class="fas ${m.icon}"></i> ${m.title}
+      </a>
+    `).join('');
+  }
+
+  function switchTab(tab) {
+    if (tab === 'settings' && !isSettingsUnlocked) {
+      document.getElementById('gateU').value = '';
+      document.getElementById('gateP').value = '';
+      document.getElementById('gateErr').classList.add('hidden');
+      document.getElementById('gateModal').classList.remove('hidden');
+      return;
+    }
+    if (tab !== 'settings') isSettingsUnlocked = false;
+    currentTab = tab; renderSidebar();
+    
+    const titles = {
+      dashboard: '<i class="fas fa-home"></i> داشبورد',
+      accounting: '<i class="fas fa-calculator"></i> حسابداری',
+      sales: '<i class="fas fa-shopping-cart"></i> ثبت فروش',
+      warehouse: '<i class="fas fa-warehouse"></i> موجودی انبار',
+      reports: '<i class="fas fa-chart-bar"></i> گزارشات',
+      calendar: '<i class="fas fa-clock"></i> تقویم و ساعت',
+      settings: '<i class="fas fa-cog"></i> تنظیمات'
+    };
+    document.getElementById('pageTitle').innerHTML = titles[tab];
+
+    const content = document.getElementById('content');
+    content.innerHTML = '';
+
+    if (tab === 'dashboard') renderDashboard(content);
+    else if (tab === 'accounting') renderAccounting(content);
+    else if (tab === 'sales') renderSales(content);
+    else if (tab === 'warehouse') renderWarehouse(content);
+    else if (tab === 'reports') renderReports(content);
+    else if (tab === 'calendar') renderCalendar(content);
+    else if (tab === 'settings') renderSettings(content);
+  }
+
+  function gateOk() {
+    const u = document.getElementById('gateU').value.trim();
+    const p = document.getElementById('gateP').value.trim();
+    if (u === db.settingsUser && p === db.settingsPass) {
+      isSettingsUnlocked = true;
+      document.getElementById('gateModal').classList.add('hidden');
+      switchTab('settings');
+    } else {
+      const e = document.getElementById('gateErr');
+      e.textContent = 'نام کاربری یا رمز تنظیمات اشتباه است!';
+      e.classList.remove('hidden');
+    }
+  }
+
+  // ==========================================
+  // ۱. داشبورد
+  // ==========================================
+  function renderDashboard(container) {
+    const totalSales = db.sales.reduce((sum, s) => sum + s.total, 0);
+    const totalItems = db.inventory.reduce((sum, i) => sum + i.stock, 0);
+
+    container.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-shopping-cart"></i></div><div class="stat-value">${f(totalSales)}</div><div class="stat-label">کل فروش (تومان)</div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-box"></i></div><div class="stat-value">${f(totalItems)}</div><div class="stat-label">کل موجودی انبار</div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-value">${f(db.staff.length)}</div><div class="stat-label">تعداد کارکنان</div></div>
+      </div>
+      <div class="panel"><h3><i class="fas fa-info-circle"></i> خوش آمدید</h3><p class="note">نام مجموعه فعلی شما: <b>${db.shopName}</b>.</p></div>
+    `;
+  }
+
+  // ==========================================
+  // ۲. حسابداری
+  // ==========================================
+  function renderAccounting(container) {
+    const revenue = db.sales.reduce((sum, s) => sum + s.total, 0);
+    const cogs = db.sales.reduce((sum, s) => sum + s.items.reduce((a, b) => a + (b.buy * b.qty), 0), 0);
+    const salaries = db.staff.reduce((sum, s) => sum + s.salary, 0);
+    const netProfit = revenue - cogs - salaries;
+
+    container.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-coins"></i></div><div class="stat-value">${f(revenue)}</div><div class="stat-label">درآمد فروش</div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-box-open"></i></div><div class="stat-value">${f(cogs)}</div><div class="stat-label">بهای کالاهای فروخته‌شده</div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-wallet"></i></div><div class="stat-value ${netProfit < 0 ? 'neg' : 'pos'}">${f(netProfit)}</div><div class="stat-label">سود خالص</div></div>
+      </div>
+      <div class="panel">
+        <h3><i class="fas fa-user-tie"></i> مدیریت حقوق کارکنان</h3>
+        <table><thead><tr><th>نام</th><th>سمت</th><th>حقوق (تومان)</th><th>عملیات</th></tr></thead>
+          <tbody>${db.staff.map(s => `<tr><td>${s.name}</td><td>${s.role}</td><td>${f(s.salary)}</td><td><button class="btn sm" onclick="changeSalary(${s.id}, 500000)">+ ۵۰۰,۰۰۰</button><button class="btn sm dng" onclick="removeStaff(${s.id})">حذف</button></td></tr>`).join('')}</tbody>
+        </table>
+        <div class="row" style="margin-top: 15px;">
+          <input class="fld" id="stName" placeholder="نام کارمند"><input class="fld" id="stRole" placeholder="سمت"><input class="fld" id="stSalary" placeholder="حقوق" type="number">
+          <button class="btn" onclick="addStaff()">افزودن</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function addStaff() {
+    const name = document.getElementById('stName').value;
+    const role = document.getElementById('stRole').value;
+    const salary = parseInt(document.getElementById('stSalary').value);
+    if (!name || !salary) return showToast('نام و حقوق را وارد کنید', true);
+    db.staff.push({ id: Date.now(), name, role: role || 'کارمند', salary });
+    saveDB(); switchTab('accounting'); showToast('کارمند اضافه شد');
+  }
+  function removeStaff(id) { db.staff = db.staff.filter(s => s.id !== id); saveDB(); switchTab('accounting'); }
+  function changeSalary(id, amount) { const s = db.staff.find(x => x.id === id); if (s) { s.salary += amount; saveDB(); switchTab('accounting'); } }
+
+  // ==========================================
+  // ۳. فروش (با دکمه افزودن محصول و دستور پخت)
+  // ==========================================
+  function renderSales(container) {
+    container.innerHTML = `
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="saleSearch" placeholder="جستجوی محصول..." oninput="filterProducts()">
+        <button class="btn sm" onclick="showAddProductPrompt()"><i class="fas fa-plus"></i> محصول جدید</button>
+      </div>
+      <div class="products-grid" id="productsGrid"></div>
+      <div class="cart-section">
+        <div class="cart-header"><h3><i class="fas fa-shopping-cart"></i> سبد خرید</h3></div>
+        <table><thead><tr><th>محصول</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th></th></tr></thead><tbody id="cartTable"></tbody></table>
+        <div class="cart-footer"><div class="total-price">مبلغ کل: <span id="totalPrice">0</span> تومان</div><button class="checkout-btn" onclick="checkout()">پرداخت و ثبت</button></div>
+      </div>
+    `;
+    filterProducts(); renderCart();
+  }
+
+  function filterProducts() {
+    const query = document.getElementById('saleSearch')?.value.trim() || '';
+    const grid = document.getElementById('productsGrid');
+    if (!grid) return;
+    const products = db.inventory.filter(i => i.type === 'product' && i.name.includes(query));
+    grid.innerHTML = products.map(item => `
+      <div class="product-card">
+        <div class="product-img">${item.icon}</div>
+        <div class="product-title">${item.name}</div>
+        <div class="product-price">${f(item.price)} تومان</div>
+        <button class="add-btn" onclick="addToCart(${item.id})" ${item.stock <= 0 ? 'disabled' : ''}><i class="fas fa-plus"></i></button>
+      </div>
+    `).join('') || '<p class="note">محصولی یافت نشد.</p>';
+  }
+
+  // ساخت محصول جدید در صفحه فروش
+  function showAddProductPrompt() {
+    const name = prompt("نام محصول جدید:");
+    if (!name) return;
+    const price = parseInt(prompt("قیمت فروش (تومان):", "0"));
+    if (price === null || isNaN(price) || price <= 0) return showToast('قیمت نامعتبر', true);
+    const icon = prompt("آیکون (ایموجی):", "🍕") || '🍕';
+    
+    const newId = Date.now();
+    const newProduct = {
+      id: newId, name, category: 'غذا', type: 'product',
+      price: price, buy: 0, stock: 1000, icon, unit: 'عدد', recipe: []
+    };
+
+    // گرفتن دستور پخت
+    const hasRecipe = confirm("آیا این محصول از مواد اولیه ساخته می‌شود؟");
+    if (hasRecipe) {
+      const rawMats = db.inventory.filter(i => i.type === 'raw');
+      if (rawMats.length === 0) {
+        alert("هیچ ماده اولیه‌ای در انبار ندارید! ابتدا از تب انبار مواد اولیه اضافه کنید.");
+      } else {
+        let matListText = "لیست مواد اولیه موجود:\n";
+        rawMats.forEach((m, idx) => matListText += `${idx + 1}. ${m.name} (${m.unit})\n`);
+        
+        let continueAdd = true;
+        while (continueAdd) {
+          const choice = prompt(matListText + "\nشماره ماده اولیه مورد نیاز را وارد کنید (یا برای پایان 0 بزنید):");
+          if (!choice || choice === '0') break;
+          const index = parseInt(choice) - 1;
+          if (index >= 0 && index < rawMats.length) {
+            const mat = rawMats[index];
+            const amt = parseFloat(prompt(`مقدار مصرف ${mat.name} (به ${mat.unit}):`, "50"));
+            if (amt > 0) {
+              newProduct.recipe.push({ matId: mat.id, amount: amt });
+            }
+          }
+          continueAdd = confirm("آیا می‌خواهید ماده اولیه دیگری اضافه کنید؟");
+        }
+      }
+    }
+
+    db.inventory.push(newProduct);
+    saveDB();
+    filterProducts();
+    showToast('محصول جدید با موفقیت اضافه شد.');
+  }
+
+  function addToCart(id) {
+    const item = db.inventory.find(i => i.id === id);
+    if (item.stock <= 0) return showToast('موجودی محصول تمام شده', true);
+    const qty = (cart[id] || 0) + 1;
+    if (qty > item.stock) return showToast('بیشتر از موجودی محصول نمی‌توانید اضافه کنید', true);
+    
+    if (item.recipe && item.recipe.length > 0) {
+      for (let r of item.recipe) {
+        const mat = db.inventory.find(i => i.id === r.matId);
+        if (!mat) continue;
+        const needed = r.amount * qty;
+        if (mat.stock < needed) return showToast(`موجودی ${mat.name} کافی نیست. نیاز: ${needed} ${mat.unit}`, true);
+      }
+    }
+    cart[id] = qty;
+    renderCart();
+  }
+
+  function removeFromCart(id) {
+    if (cart[id] > 1) cart[id]--;
+    else delete cart[id];
+    renderCart();
+  }
+
+  function renderCart() {
+    const tbody = document.getElementById('cartTable');
+    if (!tbody) return;
+    let total = 0;
+    const ids = Object.keys(cart);
+    if (ids.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#888;padding:20px;">سبد خرید خالی است</td></tr>`;
+      document.getElementById('totalPrice').textContent = '0'; return;
+    }
+    tbody.innerHTML = ids.map(id => {
+      const item = db.inventory.find(i => i.id === parseInt(id));
+      const qty = cart[id]; const sum = item.price * qty; total += sum;
+      return `<tr><td>${item.icon} ${item.name}</td><td>${qty}</td><td>${f(item.price)}</td><td>${f(sum)}</td><td><button class="delete-btn" onclick="removeFromCart(${id})"><i class="fas fa-trash"></i></button></td></tr>`;
+    }).join('');
+    document.getElementById('totalPrice').textContent = f(total);
+  }
+
+  function checkout() {
+    const ids = Object.keys(cart);
+    if (ids.length === 0) return showToast('سبد خرید خالی است', true);
+
+    for (let id of ids) {
+      const item = db.inventory.find(i => i.id === parseInt(id));
+      if (item.stock < cart[id]) return showToast(`موجودی ${item.name} کافی نیست`, true);
+      if (item.recipe) {
+        for (let r of item.recipe) {
+          const mat = db.inventory.find(i => i.id === r.matId);
+          if (mat && mat.stock < (r.amount * cart[id])) return showToast(`موجودی ${mat.name} کافی نیست`, true);
+        }
+      }
+    }
+
+    const items = [];
+    let total = 0;
+
+    for (let id of ids) {
+      const item = db.inventory.find(i => i.id === parseInt(id));
+      item.stock -= cart[id];
+      
+      if (item.recipe) {
+        item.recipe.forEach(r => {
+          const mat = db.inventory.find(i => i.id === r.matId);
+          if (mat) mat.stock -= (r.amount * cart[id]);
+        });
+      }
+
+      const sum = item.price * cart[id]; total += sum;
+      items.push({ name: item.name, qty: cart[id], sell: item.price, buy: item.buy });
+    }
+
+    const sale = { no: ++db.invoiceCounter, date: Date.now(), items, total };
+    db.sales.push(sale); saveDB();
+    
+    cart = {}; filterProducts(); renderCart(); showInvoice(sale);
+  }
+
+  // ==========================================
+  // ۴. موجودی انبار (فرم زیبا برای افزودن کالا)
+  // ==========================================
+  function renderWarehouse(container) {
+    const lowStockCount = db.inventory.filter(i => i.stock <= (i.unit === 'گرم' ? 500 : 5)).length;
+
+    container.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-box"></i></div><div class="stat-value">${f(db.inventory.length)}</div><div class="stat-label">تعداد کل کالاها</div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-value neg">${f(lowStockCount)}</div><div class="stat-label">کالاهای کم‌موجود</div></div>
+      </div>
+
+      <div class="panel" id="addNewItemPanel" style="display: none;">
+        <h3><i class="fas fa-plus-circle"></i> افزودن کالای جدید به انبار</h3>
+        <div class="row">
+          <div class="grp"><span class="lbl">نام کالا</span><input class="fld" id="niName" placeholder="مثلاً سس مایونز"></div>
+          <div class="grp"><span class="lbl">نوع کالا</span>
+            <select class="fld" id="niType">
+              <option value="raw">مواد اولیه</option>
+              <option value="product">محصول نهایی (فروش)</option>
+            </select>
+          </div>
+          <div class="grp"><span class="lbl">واحد اندازه‌گیری</span>
+            <select class="fld" id="niUnit">
+              <option value="عدد">عدد</option>
+              <option value="گرم">گرم</option>
+              <option value="کیلوگرم">کیلوگرم</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="grp"><span class="lbl">موجودی اولیه</span><input class="fld" id="niStock" type="number" placeholder="0"></div>
+          <div class="grp"><span class="lbl">قیمت خرید</span><input class="fld" id="niBuy" type="number" placeholder="0"></div>
+          <div class="grp" id="niPriceGrp" style="display:none;"><span class="lbl">قیمت فروش</span><input class="fld" id="niPrice" type="number" placeholder="0"></div>
+          <div class="grp"><span class="lbl">ایموجی</span><input class="fld" id="niIcon" placeholder="📦" value="📦"></div>
+        </div>
+        <div class="row" style="margin-top: 10px;">
+          <button class="btn" onclick="addNewItemForm()">ثبت کالا</button>
+          <button class="btn sec" style="background: #eee; color: #333;" onclick="document.getElementById('addNewItemPanel').style.display='none'">انصراف</button>
+        </div>
+      </div>
+
+      <div class="warehouse-filters">
+        <input type="text" class="filter-input" id="whSearch" placeholder="جستجوی کالا..." oninput="filterWarehouse()">
+        <select class="filter-input" id="whCat" style="flex: 0.5;" onchange="filterWarehouse()">
+          <option value="all">همه دسته‌بندی‌ها</option><option value="غذا">غذا</option><option value="نوشیدنی">نوشیدنی</option><option value="مواد اولیه">مواد اولیه</option>
+        </select>
+        <button class="btn" onclick="document.getElementById('addNewItemPanel').style.display='block'"><i class="fas fa-plus"></i> افزودن کالا</button>
+      </div>
+      <div class="panel">
+        <table><thead><tr><th>نام کالا</th><th>دسته</th><th>موجودی</th><th>واحد</th><th>قیمت خرید</th><th>وضعیت</th></tr></thead><tbody id="whTable"></tbody></table>
+      </div>
+    `;
+    
+    // تغییر نمایش قیمت فروش بر اساس نوع کالا
+    document.getElementById('niType').addEventListener('change', (e) => {
+      document.getElementById('niPriceGrp').style.display = e.target.value === 'product' ? 'block' : 'none';
+    });
+
+    filterWarehouse();
+  }
+
+  function filterWarehouse() {
+    const query = document.getElementById('whSearch')?.value.trim() || '';
+    const cat = document.getElementById('whCat')?.value || 'all';
+    const tbody = document.getElementById('whTable');
+    if (!tbody) return;
+    const list = db.inventory.filter(i => i.name.includes(query) && (cat === 'all' || i.category === cat));
+    
+    tbody.innerHTML = list.map(i => {
+      const threshold = i.unit === 'گرم' ? 500 : 5;
+      const low = i.stock <= threshold;
+      return `<tr>
+        <td>${i.icon} ${i.name}</td><td>${i.category}</td>
+        <td style="font-weight:bold;">${f(i.stock)}</td><td>${i.unit}</td><td>${f(i.buy)}</td>
+        <td><span class="status-badge ${low ? 'status-low' : 'status-ok'}">${low ? 'کم موجود' : 'موجود'}</span></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:#888;">کالایی یافت نشد</td></tr>';
+  }
+
+  function addNewItemForm() {
+    const name = document.getElementById('niName').value.trim();
+    const type = document.getElementById('niType').value;
+    const unit = document.getElementById('niUnit').value;
+    const stock = parseInt(document.getElementById('niStock').value) || 0;
+    const buy = parseInt(document.getElementById('niBuy').value) || 0;
+    const icon = document.getElementById('niIcon').value || '📦';
+    
+    if (!name) return showToast('نام کالا الزامی است', true);
+    
+    let price = 0;
+    if (type === 'product') {
+      price = parseInt(document.getElementById('niPrice').value) || 0;
+      if (price <= 0) return showToast('قیمت فروش محصول الزامی است', true);
+    }
+
+    db.inventory.push({
+      id: Date.now(), name, category: type === 'raw' ? 'مواد اولیه' : 'غذا', type,
+      price, buy, stock, icon, unit, recipe: []
+    });
+    
+    saveDB();
+    switchTab('warehouse');
+    showToast('کالا با موفقیت به انبار اضافه شد.');
+  }
+
+  // ==========================================
+  // ۵. گزارشات
+  // ==========================================
+  function renderReports(container) {
+    const sales = [...db.sales].sort((a,b) => new Date(a.date) - new Date(b.date));
+    const recent = sales.slice(-7);
+    const max = Math.max(1, ...recent.map(s => Number(s.total) || 0));
+    const bars = recent.map((sale, i) => {
+      const amount = Number(sale.total) || 0;
+      const height = Math.max(3, Math.round((amount / max) * 155));
+      const label = new Date(sale.date).toLocaleDateString('fa-IR', {month:'numeric',day:'numeric'});
+      return `<div class="report-bar-item" title="فاکتور ${sale.no}: ${f(amount)} تومان"><div class="report-bar-value">${f(amount)}</div><div class="report-bar" style="height:${height}px"></div><div class="report-bar-label">${label}</div></div>`;
+    }).join('');
+    const total = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+    container.innerHTML = `
+      <div class="panel"><h3><i class="fas fa-chart-line"></i> نمودار فروش</h3>
+        <p class="note">این نمودار مبلغ حداکثر ۷ فاکتور اخیر را با هم مقایسه می‌کند؛ هر ستون یک فاکتور است و ارتفاع بیشتر یعنی مبلغ فروش بیشتر.</p>
+        <div class="report-chart-wrap"><div class="stats-grid" style="margin-bottom:8px"><div class="stat-card"><div class="stat-value">${f(total)}</div><div class="stat-label">مجموع فروش (تومان)</div></div><div class="stat-card"><div class="stat-value">${f(sales.length)}</div><div class="stat-label">تعداد فاکتورها</div></div></div>
+        ${recent.length ? `<div class="report-bars">${bars}</div>` : '<p class="note" style="text-align:center;padding:35px 0">برای نمایش نمودار، ابتدا یک فروش ثبت کنید.</p>'}
+        </div>
+      </div>
+      <div class="panel"><h3><i class="fas fa-list"></i> گزارش فروشات</h3>
+        <table><thead><tr><th>شماره فاکتور</th><th>تاریخ</th><th>مبلغ کل</th><th>عملیات</th></tr></thead>
+          <tbody>${db.sales.map(s => `
+            <tr><td>${f(s.no)}</td><td>${new Date(s.date).toLocaleDateString('fa-IR')}</td><td>${f(s.total)} تومان</td>
+            <td><button class="btn sm" onclick="showInvoice(db.sales.find(x => x.no === ${s.no}))">مشاهده فاکتور</button></td></tr>
+          `).join('') || '<tr><td colspan="4" style="text-align:center;color:#888;">هنوز فروشی ثبت نشده است</td></tr>'}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // ==========================================
+  // ۶. تقویم و ساعت (اصلاح شده شمسی)
+  // ==========================================
+  function renderCalendar(container) {
+    container.innerHTML = `
+      <div class="panel">
+        <div class="clock-display">
+          <div class="clock-time" id="liveClock">00:00:00</div>
+          <div class="clock-date" id="liveDate">در حال بارگذاری...</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3><i class="fas fa-calendar-alt"></i> تقویم شمسی</h3>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center;">
+          <button class="btn sm" onclick="changeMonth(-1)">ماه قبل</button>
+          <span id="calMonthYear" style="font-weight: bold; font-size: 18px;"></span>
+          <button class="btn sm" onclick="changeMonth(1)">ماه بعد</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    `;
+    
+    updateClock();
+    if (window.clockInterval) clearInterval(window.clockInterval);
+    window.clockInterval = setInterval(updateClock, 1000);
+    
+    renderCalendarGrid();
+  }
+
+  function updateClock() {
+    const elTime = document.getElementById('liveClock');
+    const elDate = document.getElementById('liveDate');
+    if (!elTime || !elDate) return;
+    const now = new Date();
+    elTime.textContent = now.toLocaleTimeString('fa-IR');
+    elDate.textContent = now.toLocaleDateString('fa-IR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  // ناوبری تقویم شمسی
+  let currentCalYear, currentCalMonth; // 0 = فروردین
+  
+  // تابع تبدیل تاریخ میلادی به شمسی
+  function getJalaliDate(date) {
+    const faDate = new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(date);
+    const parts = faDate.split('/');
+    return { year: parseInt(parts[0]), month: parseInt(parts[1]), day: parseInt(parts[2]) };
+  }
+
+  // پیدا کردن تاریخ میلادی معادل اول ماه شمسی
+  function getMiladiFromJalali(jy, jm, jd) {
+    let gDate = new Date(jy + 621, 2, 21); // تقریب اولیه
+    let faDate = getJalaliDate(gDate);
+    while (faDate.year !== jy || faDate.month !== jm || faDate.day !== jd) {
+      gDate.setDate(gDate.getDate() + ( (jy - faDate.year)*365 + (jm - faDate.month)*30 + (jd - faDate.day) ));
+      faDate = getJalaliDate(gDate);
+    }
+    return gDate;
+  }
+
+  function renderCalendarGrid() {
+    const grid = document.getElementById('calendarGrid');
+    const label = document.getElementById('calMonthYear');
+    if (!grid) return;
+
+    const now = new Date();
+    const todayJalali = getJalaliDate(now);
+
+    if (currentCalYear === undefined) {
+      currentCalYear = todayJalali.year;
+      currentCalMonth = todayJalali.month;
+    }
+
+    const monthNames = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    label.textContent = `${monthNames[currentCalMonth - 1]} ${currentCalYear}`;
+
+    // پیدا کردن اولین روز ماه شمسی
+    let firstDayMiladi = getMiladiFromJalali(currentCalYear, currentCalMonth, 1);
+    let firstDayJalali = getJalaliDate(firstDayMiladi);
+    
+    // اگر تقریب اشتباه بود، اصلاح می‌کنیم
+    while(firstDayJalali.month !== currentCalMonth || firstDayJalali.day !== 1) {
+      firstDayMiladi.setDate(firstDayMiladi.getDate() + (currentCalMonth - firstDayJalali.month > 0 ? 30 : -30));
+      firstDayJalali = getJalaliDate(firstDayMiladi);
+    }
+
+    // محاسبه روز هفته اول ماه (شنبه = 0)
+    let firstDayOfWeek = firstDayMiladi.getDay(); // 0=یکشنبه
+    let startOffset = firstDayOfWeek + 1;
+    if (startOffset === 7) startOffset = 0;
+
+    // تعداد روزهای ماه شمسی
+    let daysInMonth = 31;
+    if (currentCalMonth >= 7 && currentCalMonth <= 11) daysInMonth = 30;
+    else if (currentCalMonth === 12) {
+      // اسفند در سال کبیسه 30 روز است (تقریب ساده: بررسی سال میلادی)
+      const isLeap = (currentCalYear + 621) % 4 === 0;
+      daysInMonth = isLeap ? 30 : 29;
+    }
+
+    const weekDays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+    let html = weekDays.map(d => `<div class="cal-header">${d}</div>`).join('');
+    
+    for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty"></div>`;
+    
+    const isCurrentMonth = todayJalali.year === currentCalYear && todayJalali.month === currentCalMonth;
+
+    for (let i = 1; i <= daysInMonth; i++) {
+      const isToday = isCurrentMonth && todayJalali.day === i;
+      html += `<div class="cal-day ${isToday ? 'today' : ''}">${f(i)}</div>`;
+    }
+    
+    grid.innerHTML = html;
+  }
+
+  function changeMonth(delta) {
+    currentCalMonth += delta;
+    if (currentCalMonth > 12) { currentCalMonth = 1; currentCalYear++; }
+    if (currentCalMonth < 1) { currentCalMonth = 12; currentCalYear--; }
+    renderCalendarGrid();
+  }
+
+  // ==========================================
+  // ۷. تنظیمات
+  // ==========================================
+  function renderSettings(container) {
+    container.innerHTML = `
+      <div class="panel">
+        <h3><i class="fas fa-store"></i> نام مجموعه</h3>
+        <div class="row"><input class="fld" id="setShopName" value="${db.shopName}"><button class="btn" onclick="saveShopName()">ذخیره نام</button></div>
+      </div>
+
+      <div class="panel">
+        <h3><i class="fas fa-boxes"></i> افزودن موجودی به انبار</h3>
+        <div class="row">
+          <div class="grp"><span class="lbl">انتخاب کالا</span>
+            <select class="fld" id="setItem">
+              ${db.inventory.map(i => `<option value="${i.id}">${i.name} (موجودی: ${i.stock} ${i.unit})</option>`).join('')}
+            </select>
+          </div>
+          <div class="grp"><span class="lbl">تعداد ورودی</span><input class="fld" id="setQty" type="number" placeholder="مثلاً 10" min="1"></div>
+          <button class="btn" style="align-self:flex-end;" onclick="addStock()">ثبت</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><i class="fas fa-utensils"></i> دستور پخت (مواد اولیه)</h3>
+        <div class="row">
+          <select class="fld" id="recipeProduct">
+            ${db.inventory.filter(i => i.type === 'product').map(i => `<option value="${i.id}">${i.name}</option>`).join('')}
+          </select>
+          <select class="fld" id="recipeMaterial">
+            ${db.inventory.filter(i => i.type === 'raw').map(i => `<option value="${i.id}">${i.name} (${i.unit})</option>`).join('')}
+          </select>
+          <input class="fld" id="recipeAmount" type="number" placeholder="مقدار مصرف">
+          <button class="btn" onclick="addRecipe()">افزودن</button>
+        </div>
+        <div id="recipeList" style="margin-top: 15px;"></div>
+      </div>
+
+      <div class="panel">
+        <h3><i class="fas fa-key"></i> تغییر رمزهای عبور</h3>
+        <div class="row">
+          <div class="grp"><span class="lbl">کاربر پنل</span><input class="fld" id="loginUserInp" value="${db.loginUser}"></div>
+          <div class="grp"><span class="lbl">رمز پنل</span><input class="fld" id="loginPassInp" value="${db.loginPass}"></div>
+          <div class="grp"><span class="lbl">کاربر تنظیمات</span><input class="fld" id="setUserInp" value="${db.settingsUser}"></div>
+          <div class="grp"><span class="lbl">رمز تنظیمات</span><input class="fld" id="setPassInp" value="${db.settingsPass}"></div>
+        </div>
+        <button class="btn" style="margin-top:10px;" onclick="savePasswords()">ذخیره رمزها</button>
+      </div>
+
+      <div class="panel" style="border: 1px solid var(--danger);">
+        <h3 style="color: var(--danger);"><i class="fas fa-trash"></i> حذف فاکتور</h3>
+        <p class="note">با وارد کردن شماره فاکتور، آن از تاریخچه حذف می‌شود (موجودی انبار بازنمی‌گردد).</p>
+        <div class="row">
+          <input class="fld" id="delInvNo" type="number" placeholder="شماره فاکتور">
+          <button class="btn dng" onclick="deleteInvoice()">حذف فاکتور</button>
+        </div>
+      </div>
+
+      <div class="panel" style="border: 1px solid var(--danger);">
+        <h3 style="color: var(--danger);"><i class="fas fa-lock"></i> قفل کردن تنظیمات</h3>
+        <button class="btn dng" onclick="lockSettings()">قفل کردن</button>
+      </div>
+    `;
+    renderRecipeList();
+  }
+
+  function saveShopName() {
+    const name = document.getElementById('setShopName').value.trim();
+    if (!name) return showToast('نام نمی‌تواند خالی باشد', true);
+    db.shopName = name; saveDB();
+    document.getElementById('sidebarShopName').textContent = name;
+    showToast('نام مجموعه ذخیره شد.');
+  }
+
+  function savePasswords() {
+    const lu = document.getElementById('loginUserInp').value.trim();
+    const lp = document.getElementById('loginPassInp').value.trim();
+    const su = document.getElementById('setUserInp').value.trim();
+    const sp = document.getElementById('setPassInp').value.trim();
+    if (!lu || !lp || !su || !sp) return showToast('همه فیلدها باید پر شوند', true);
+    db.loginUser = lu; db.loginPass = lp; db.settingsUser = su; db.settingsPass = sp;
+    saveDB();
+    document.getElementById('loginHint').textContent = `راهنما: ${lu} | ${lp}`;
+    showToast('رمزها با موفقیت تغییر یافتند.');
+  }
+
+  function addStock() {
+    const id = parseInt(document.getElementById('setItem').value);
+    const qty = parseInt(document.getElementById('setQty').value);
+    if (!qty || qty <= 0) return showToast('تعداد نامعتبر', true);
+    const item = db.inventory.find(i => i.id === id);
+    item.stock += qty;
+    db.purchases.push({ date: Date.now(), name: item.name, qty: qty, total: item.buy * qty });
+    saveDB(); switchTab('settings'); showToast(`موجودی ${item.name} افزایش یافت`);
+  }
+
+  function addRecipe() {
+    const pId = parseInt(document.getElementById('recipeProduct').value);
+    const mId = parseInt(document.getElementById('recipeMaterial').value);
+    const amt = parseFloat(document.getElementById('recipeAmount').value);
+    if (!amt || amt <= 0) return showToast('مقدار نامعتبر', true);
+    const product = db.inventory.find(i => i.id === pId);
+    if (!product.recipe) product.recipe = [];
+    product.recipe.push({ matId: mId, amount: amt });
+    saveDB(); renderRecipeList(); showToast('دستور پخت اضافه شد.');
+  }
+
+  function renderRecipeList() {
+    const el = document.getElementById('recipeList');
+    if (!el) return;
+    const products = db.inventory.filter(i => i.type === 'product' && i.recipe && i.recipe.length > 0);
+    if (products.length === 0) { el.innerHTML = '<p class="note">هیچ دستور پختی تعریف نشده است.</p>'; return; }
+    el.innerHTML = products.map(p => `
+      <div style="background:#fafafa; padding:10px; border-radius:8px; margin-bottom:8px;">
+        <b>${p.name}</b> ← 
+        ${p.recipe.map(r => {
+          const mat = db.inventory.find(i => i.id === r.matId);
+          return `${mat ? mat.name : 'نامشخص'} (${r.amount} ${mat ? mat.unit : ''})`;
+        }).join(' + ')}
+        <button class="delete-btn" style="float:left" onclick="clearRecipe(${p.id})"><i class="fas fa-trash"></i></button>
+      </div>
+    `).join('');
+  }
+
+  function clearRecipe(id) {
+    const product = db.inventory.find(i => i.id === id);
+    if (product) { product.recipe = []; saveDB(); renderRecipeList(); }
+  }
+
+  function deleteInvoice() {
+    const invNo = parseInt(document.getElementById('delInvNo').value);
+    if (!invNo) return showToast('شماره فاکتور نامعتبر', true);
+    const index = db.sales.findIndex(s => s.no === invNo);
+    if (index === -1) return showToast('فاکتور با این شماره یافت نشد', true);
+    if (confirm(`آیا از حذف فاکتور شماره ${invNo} مطمئن هستید؟`)) {
+      db.sales.splice(index, 1); saveDB();
+      showToast('فاکتور با موفقیت حذف شد.'); document.getElementById('delInvNo').value = '';
+    }
+  }
+
+  function lockSettings() {
+    isSettingsUnlocked = false; switchTab('accounting'); showToast('تنظیمات قفل شد.');
+  }
+
+  // ==========================================
+  // توابع کمکی
+  // ==========================================
+  function f(n) { return Number(n).toLocaleString('fa-IR'); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function showInvoice(s) {
+    const d = new Date(s.date);
+    document.getElementById('invoiceBox').innerHTML = `
+      <div id="invoicePaper">
+        <div class="inv-head"><h2>${esc(db.shopName)}</h2><div style="color:#666;margin-top:4px">فاکتور فروش</div></div>
+        <div class="inv-meta"><span>شماره فاکتور: ${f(s.no)}</span><span>تاریخ: ${d.toLocaleDateString('fa-IR')} - ${d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}</span></div>
+        <table><thead><tr><th>شرح</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
+          <tbody>${s.items.map(x => `<tr><td>${esc(x.name)}</td><td>${f(x.qty)}</td><td>${f(x.sell)}</td><td>${f(x.sell*x.qty)}</td></tr>`).join('')}</tbody>
+        </table>
+        <div class="inv-total"><span>مبلغ قابل پرداخت</span><span>${f(s.total)} تومان</span></div>
+        <div class="inv-foot">از خرید شما سپاسگزاریم<br>حمایت‌شده توسط سیستم حسابداری <b>FARAH</b></div>
+      </div>
+      <div class="inv-actions">
+        <button class="btn" onclick="window.print()"><i class="fas fa-print"></i> چاپ</button>
+        <button class="btn sec" onclick="document.getElementById('invoiceModal').classList.add('hidden')">بستن</button>
+      </div>
+    `;
+    document.getElementById('invoiceModal').classList.remove('hidden');
+  }
+
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.background = isError ? '#dc3545' : '#28a745';
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  // شروع
+  loadDB();
+  updateThemeButton();
+  document.getElementById('loginHint').textContent = `راهنما: ${db.loginUser} | ${db.loginPass}`;
+</script>
+
+<button id="farahChatLauncher" type="button" aria-label="باز کردن دستیار">💬 دستیار FARAH</button>
+<section id="farahChatPanel" aria-label="گفت‌وگو با دستیار" aria-live="polite">
+  <header class="farah-chat-head">
+    <div><strong>دستیار هوشمند FARAH</strong><small>راهنمای استفاده از سیستم</small></div>
+    <button id="farahChatClose" type="button" aria-label="بستن">✕</button>
+  </header>
+  <div id="farahChatMessages">
+    <div class="farah-msg bot">سلام! 👋 من دستیار راهنمای سیستم FARAH هستم.\nمی‌توانم درباره فروش، انبار، حسابداری، گزارش‌ها و تنظیمات راهنمایی‌ات کنم.\n\nبرای شروع یکی از گزینه‌های پایین را انتخاب کن یا سؤال خودت را بنویس.</div>
+  </div>
+  <div class="farah-chat-suggestions">
+    <button type="button" data-question="چطور فروش ثبت کنم؟">ثبت فروش</button>
+    <button type="button" data-question="چطور محصول اضافه کنم؟">افزودن محصول</button>
+    <button type="button" data-question="موجودی انبار را کجا ببینم؟">موجودی انبار</button>
+    <button type="button" data-question="گزارش‌ها کجاست؟">گزارش‌ها</button>
+  </div>
+  <form class="farah-chat-form" id="farahChatForm">
+    <input id="farahChatInput" type="text" autocomplete="off" placeholder="سؤالت را اینجا بنویس..." aria-label="متن پیام">
+    <button id="farahChatSend" type="submit">ارسال</button>
+  </form>
+</section>
+
+
+<script>
+function openFarahAssistant(){ const p=document.getElementById('farahChatPanel'); const l=document.getElementById('farahChatLauncher'); if(p){p.classList.add('open'); if(l) l.style.display='none'; const i=document.getElementById('farahChatInput'); if(i)i.focus();} }
+(function(){
+  const launcher = document.getElementById('farahChatLauncher');
+  const panel = document.getElementById('farahChatPanel');
+  const closeBtn = document.getElementById('farahChatClose');
+  const form = document.getElementById('farahChatForm');
+  const input = document.getElementById('farahChatInput');
+  const messages = document.getElementById('farahChatMessages');
+
+  function openChat(){ panel.classList.add('open'); launcher.style.display='none'; input.focus(); }
+  function closeChat(){ panel.classList.remove('open'); launcher.style.display='block'; }
+  launcher.addEventListener('click', openChat);
+  closeBtn.addEventListener('click', closeChat);
+
+  function addMessage(text, who){
+    const el = document.createElement('div');
+    el.className = 'farah-msg ' + who;
+    el.textContent = text;
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function answerQuestion(raw){
+    const q = raw.toLowerCase().replace(/[؟?!.,،]/g,' ').replace(/\s+/g,' ').trim();
+
+    if(/سلام|درود|hi\b|hello/.test(q))
+      return 'سلام! 😊 درباره کدام بخش کمک می‌خواهی؟ فروش، محصولات، انبار، حسابداری، گزارش‌ها یا تنظیمات؟';
+
+    if(/ثبت فروش|فروش ثبت|فاکتور|سبد خرید|پرداخت/.test(q))
+      return 'برای ثبت فروش:\n۱) از منوی کناری وارد «ثبت فروش» شو.\n۲) محصول را پیدا کن و به سبد خرید اضافه کن.\n۳) تعداد و مبلغ را بررسی کن.\n۴) روی «پرداخت و ثبت» بزن.\n۵) در صورت نمایش فاکتور، اطلاعات آن را بررسی کن.';
+
+    if(/محصول|کالا|افزودن محصول|محصول جدید/.test(q))
+      return 'برای افزودن محصول:\n۱) وارد بخش «ثبت فروش» شو.\n۲) روی دکمه «محصول جدید» کلیک کن.\n۳) اطلاعاتی که پنجره‌ها درخواست می‌کنند مثل نام، قیمت و موجودی را وارد کن.\n۴) اگر محصول از مواد اولیه ساخته می‌شود، مواد لازم را مشخص کن.\n۵) پیش از فروش، موجودی را در بخش انبار بررسی کن.';
+
+    if(/انبار|موجودی|مواد اولیه/.test(q))
+      return 'برای مدیریت موجودی، از منوی کناری «موجودی انبار» را باز کن. در آن بخش موجودی کالاها و مواد اولیه را بررسی کن. اگر محصولی ساخته‌شده از مواد اولیه است، دستور پخت/ترکیب آن را درست تعریف کن تا هنگام فروش، مواد مصرفی محاسبه شوند.';
+
+    if(/حسابدار|حقوق|کارمند|حقوق و دستمزد/.test(q))
+      return 'برای بخش حسابداری، از منوی کناری «حسابداری» را انتخاب کن. در قسمت کارمندان می‌توانی نام، سمت و حقوق را وارد کنی. تغییرات را بررسی کن و از گزینه‌های صفحه برای ثبت یا اصلاح استفاده کن.';
+
+  function renderReports(container) {
+    const sales = [...db.sales].sort((a,b) => new Date(a.date) - new Date(b.date));
+    const recent = sales.slice(-7);
+    const max = Math.max(1, ...recent.map(s => Number(s.total) || 0));
+    const bars = recent.map((sale, i) => {
+      const amount = Number(sale.total) || 0;
+      const height = Math.max(3, Math.round((amount / max) * 155));
+      const label = new Date(sale.date).toLocaleDateString('fa-IR', {month:'numeric',day:'numeric'});
+      return `<div class="report-bar-item" title="فاکتور ${sale.no}: ${f(amount)} تومان"><div class="report-bar-value">${f(amount)}</div><div class="report-bar" style="height:${height}px"></div><div class="report-bar-label">${label}</div></div>`;
+    }).join('');
+    const total = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+    container.innerHTML = `
+      <div class="panel"><h3><i class="fas fa-chart-line"></i> نمودار فروش</h3>
+        <p class="note">این نمودار مبلغ حداکثر ۷ فاکتور اخیر را با هم مقایسه می‌کند؛ هر ستون یک فاکتور است و ارتفاع بیشتر یعنی مبلغ فروش بیشتر.</p>
+        <div class="report-chart-wrap"><div class="stats-grid" style="margin-bottom:8px"><div class="stat-card"><div class="stat-value">${f(total)}</div><div class="stat-label">مجموع فروش (تومان)</div></div><div class="stat-card"><div class="stat-value">${f(sales.length)}</div><div class="stat-label">تعداد فاکتورها</div></div></div>
+        ${recent.length ? `<div class="report-bars">${bars}</div>` : '<p class="note" style="text-align:center;padding:35px 0">برای نمایش نمودار، ابتدا یک فروش ثبت کنید.</p>'}
+        </div>
+      </div>
+      <div class="panel"><h3><i class="fas fa-list"></i> گزارش فروشات</h3>
+        <table><thead><tr><th>شماره فاکتور</th><th>تاریخ</th><th>مبلغ کل</th><th>عملیات</th></tr></thead>
+          <tbody>${db.sales.map(s => `
+            <tr><td>${f(s.no)}</td><td>${new Date(s.date).toLocaleDateString('fa-IR')}</td><td>${f(s.total)} تومان</td>
+            <td><button class="btn sm" onclick="showInvoice(db.sales.find(x => x.no === ${s.no}))">مشاهده فاکتور</button></td></tr>
+          `).join('') || '<tr><td colspan="4" style="text-align:center;color:#888;">هنوز فروشی ثبت نشده است</td></tr>'}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+
+    if(/تنظیمات|رمز|نام کاربری|نام فروشگاه/.test(q))
+      return 'برای ورود به «تنظیمات»، روی گزینه‌ی تنظیمات در منوی کناری کلیک کن و اطلاعات دسترسی تنظیمات را وارد کن. این رمز با رمز ورود اصلی ممکن است متفاوت باشد. اگر رمز را فراموش کرده‌ای، از مسئول سیستم کمک بگیر.';
+
+    if(/تقویم|ساعت|تاریخ/.test(q))
+      return 'برای مشاهده‌ی تاریخ و ساعت، بخش «تقویم و ساعت» را از منوی کناری انتخاب کن.';
+
+    if(/ذخیره|پاک شدن|اطلاعات|بک.?آپ|پشتیبان/.test(q))
+      return 'این نسخه از برنامه اطلاعات را در ذخیره‌سازی مرورگر نگه می‌دارد. پاک کردن داده‌های سایت، استفاده از مرورگر دیگر یا بعضی حالت‌های خصوصی ممکن است به اطلاعات آسیب بزند. مرتباً از اطلاعات مهم خروجی یا نسخه‌ی پشتیبان تهیه کن؛ این چت‌بات خودش نسخه‌ی پشتیبان نمی‌سازد.';
+
+    if(/چطور|چگونه|راهنما|کمک|کجا/.test(q))
+      return 'حتماً راهنمایی‌ات می‌کنم. در حال حاضر می‌توانم درباره این بخش‌ها کمک کنم:\n• ثبت فروش و فاکتور\n• افزودن محصول و دستور پخت\n• موجودی انبار و مواد اولیه\n• حسابداری و حقوق کارمندان\n• گزارش‌ها و داشبورد\n• تنظیمات و تقویم\n\nسؤالت را با نام بخش یا کاری که می‌خواهی انجام بدهی دقیق‌تر بنویس.';
+
+    return 'برای این سؤال پاسخ مشخصی در راهنمای داخلی من ندارم. لطفاً بگو می‌خواهی چه کاری انجام بدهی و در کدام بخش هستی (فروش، انبار، حسابداری، گزارش‌ها یا تنظیمات) تا دقیق‌تر راهنمایی‌ات کنم.';
+  }
+
+  function send(text){
+    const message = (text || '').trim();
+    if(!message) return;
+    addMessage(message,'user');
+    input.value = '';
+    window.setTimeout(function(){ addMessage(answerQuestion(message),'bot'); }, 180);
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    send(input.value);
+  });
+
+  panel.querySelectorAll('[data-question]').forEach(function(btn){
+    btn.addEventListener('click', function(){ send(btn.getAttribute('data-question')); });
+  });
+})();
+</script>
+
+</body>
+</html>

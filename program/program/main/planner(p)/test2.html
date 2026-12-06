@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus · Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0b0d12;
+      --bg-elevated: #11141b;
+      --bg-card: #151922;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.14);
+      --text: #f1f1f5;
+      --text-secondary: #a0a6b8;
+      --text-muted: #6a7080;
+      --accent: #6c8cff;
+      --accent-soft: rgba(108,140,255,0.18);
+      --accent-glow: rgba(108,140,255,0.35);
+      --purple: #8b7cf6;
+      --green: #5ecf8a;
+      --red: #ff6b6b;
+      --amber: #f0b429;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --shadow: 0 20px 50px rgba(0,0,0,0.4);
+      --font: "Inter", system-ui, -apple-system, sans-serif;
+      --transition: 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    body { overflow-x: hidden; }
+
+    /* ========== SHARED ========== */
+    .view { display: none; min-height: 100vh; }
+    .view.active { display: block; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      border-radius: var(--radius-pill);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(108,140,255,0.35), rgba(139,124,246,0.3));
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 14px 28px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px var(--accent-glow);
+      border-color: rgba(255,255,255,0.25);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .btn-danger {
+      background: rgba(255,107,107,0.12);
+      color: var(--red);
+      border: 1px solid rgba(255,107,107,0.25);
+      padding: 10px 20px;
+    }
+    .btn-danger:hover {
+      background: rgba(255,107,107,0.2);
+    }
+
+    /* ========== LOGIN ========== */
+    #loginView {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #loginView.active { display: flex; }
+
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 20% 30%, #1a2a4a 0%, #0b0d12 70%);
+      pointer-events: none;
+    }
+    .aurora::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 70% 60%, #2f3f6f 0%, transparent 50%),
+        radial-gradient(circle at 10% 80%, #3f2f5f 0%, transparent 40%),
+        radial-gradient(circle at 90% 20%, #1f4f5f 0%, transparent 45%);
+      filter: blur(80px);
+      opacity: 0.55;
+      animation: auroraShift 18s ease-in-out infinite alternate;
+    }
+    @keyframes auroraShift {
+      0%   { transform: scale(1) rotate(0deg); opacity: 0.4; }
+      50%  { transform: scale(1.35) rotate(3deg); opacity: 0.7; }
+      100% { transform: scale(0.9) rotate(-2deg); opacity: 0.5; }
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.22;
+      pointer-events: none;
+    }
+    .orb-1 { width: 480px; height: 480px; background: #4a6cf7; top: -8%; left: -4%; animation: float 16s ease-in-out infinite alternate; }
+    .orb-2 { width: 400px; height: 400px; background: #b47aff; bottom: -8%; right: -4%; animation: float 20s ease-in-out infinite alternate-reverse; }
+    .orb-3 { width: 280px; height: 280px; background: #3ccfcf; top: 55%; left: 65%; animation: float 14s ease-in-out infinite alternate; }
+    @keyframes float {
+      0%   { transform: translate(0,0) scale(1); }
+      100% { transform: translate(36px,-28px) scale(1.15); }
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 10;
+      width: min(94%, 420px);
+      padding: 40px 36px 36px;
+      background: rgba(20,24,30,0.4);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 28px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.08);
+      animation: cardIn 0.85s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: scale(0.96) translateY(18px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 9px 18px 9px 16px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 28px;
+    }
+    .logo svg { width: 26px; height: 26px; stroke: #b0c4ff; fill: none; stroke-width: 2; }
+    .logo span { font-weight: 600; font-size: 1.05rem; letter-spacing: -0.02em; color: #f0f4ff; }
+
+    .login-title {
+      font-size: 1.85rem;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #fff 0%, #b0c8ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .login-sub {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+
+    .field {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .field svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      stroke: var(--text-muted);
+      stroke-width: 1.8;
+      fill: none;
+      pointer-events: none;
+      transition: stroke 0.2s;
+    }
+    .field input {
+      width: 100%;
+      padding: 16px 44px 16px 48px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 0.98rem;
+      font-family: inherit;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.25s, background 0.2s;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      background: rgba(255,255,255,0.07);
+    }
+    .field input:focus ~ svg,
+    .field input:focus + svg { stroke: var(--accent); }
+    .field input::placeholder { color: transparent; }
+
+    .field label {
+      position: absolute;
+      left: 48px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: 0.2s ease;
+      padding: 0 4px;
+    }
+    .field input:focus ~ label,
+    .field input:not(:placeholder-shown) ~ label {
+      top: 5px;
+      transform: none;
+      font-size: 0.68rem;
+      color: var(--accent);
+      background: rgba(11,13,18,0.75);
+      backdrop-filter: blur(6px);
+      padding: 0 7px;
+      border-radius: 20px;
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 50%;
+      display: flex;
+    }
+    .toggle-pw:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .toggle-pw svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    .login-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 26px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .remember input {
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 5px;
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+      position: relative;
+    }
+    .remember input:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .remember input:checked::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .error {
+      color: var(--red);
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 14px;
+      min-height: 1.3em;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .error.show { opacity: 1; }
+
+    .btn-login {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.02rem;
+      margin-top: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-login.loading { pointer-events: none; opacity: 0.85; }
+    .btn-login.loading .btn-text { visibility: hidden; }
+    .btn-login.loading::after {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-50%);
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 20px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+    }
+    .divider hr {
+      flex: 1;
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 18px;
+    }
+
+    /* ========== APP SHELL (Timer + Planner) ========== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      background: rgba(11,13,18,0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .app-brand svg { width: 24px; height: 24px; stroke: var(--accent); fill: none; stroke-width: 2; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255,255,255,0.04);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      padding: 8px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: var(--transition);
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      background: var(--accent-soft);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(108,140,255,0.25);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-chip {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      background: rgba(255,255,255,0.04);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+
+    /* ========== TIMER PAGE ========== */
+    #timerView .content {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    .timer-hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .timer-hero h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .timer-hero p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .mode-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+    .mode-pill {
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .mode-pill:hover { border-color: var(--border-hover); color: var(--text); }
+    .mode-pill.active {
+      background: var(--accent-soft);
+      border-color: rgba(108,140,255,0.4);
+      color: #fff;
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 0 auto 36px;
+    }
+    .timer-ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .timer-ring-bg {
+      fill: none;
+      stroke: rgba(255,255,255,0.06);
+      stroke-width: 8;
+    }
+    .timer-ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 754;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.4s linear, stroke 0.3s;
+    }
+    .timer-time {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-time .digits {
+      font-size: 3.6rem;
+      font-weight: 650;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .timer-time .label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+    .timer-controls .btn { min-width: 120px; padding: 14px 24px; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .stat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .stat-card:hover { border-color: var(--border-hover); }
+    .stat-card .num {
+      font-size: 1.8rem;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+    .stat-card .lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ========== PLANNER ========== */
+    #plannerView .content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    .planner-top {
+      display: grid;
+      grid-template-columns: 200px 1fr 160px 180px;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      transition: var(--transition);
+    }
+    .card:hover { border-color: var(--border-hover); }
+
+    .card .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .card .value {
+      font-size: 1.5rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .card .sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .kpi .value {
+      font-size: 2.1rem;
+      background: linear-gradient(135deg, var(--purple), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .donut {
+      width: 72px;
+      height: 72px;
+      position: relative;
+    }
+    .donut svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .donut .center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 650;
+    }
+
+    .chart-box { padding: 14px 18px 10px; }
+    .chart-box .label { margin-bottom: 8px; }
+    .chart-box svg { width: 100%; height: 64px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .table-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px 18px;
+      overflow: hidden;
+    }
+    .table-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .table-head h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .habit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .habit-table th {
+      padding: 6px 3px;
+      text-align: center;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--border);
+    }
+    .habit-table th.week { font-size: 0.6rem; padding-bottom: 8px; }
+    .habit-table th.w1 { color: #5f8cff; }
+    .habit-table th.w2 { color: #79a86b; }
+    .habit-table th.w3 { color: #c875a8; }
+    .habit-table th.w4 { color: #c99b3b; }
+
+    .habit-table td {
+      padding: 5px 3px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .habit-table td.name {
+      text-align: left;
+      padding-left: 4px;
+      font-weight: 500;
+      white-space: nowrap;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .habit-table td.name .icon { margin-right: 6px; }
+
+    .cb {
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      position: relative;
+    }
+    .cb input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .cb .box {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    .cb .box svg {
+      width: 11px;
+      height: 11px;
+      opacity: 0;
+      stroke: #fff;
+      stroke-width: 2.5;
+      fill: none;
+    }
+    .cb input:checked + .box {
+      background: var(--purple);
+      border-color: var(--purple);
+      box-shadow: 0 0 12px rgba(139,124,246,0.25);
+    }
+    .cb input:checked + .box svg { opacity: 1; }
+    .cb:hover .box { transform: scale(1.08); border-color: rgba(255,255,255,0.25); }
+    .cb.w1 input:checked + .box { background: #5f8cff; border-color: #5f8cff; }
+    .cb.w2 input:checked + .box { background: #79a86b; border-color: #79a86b; }
+    .cb.w3 input:checked + .box { background: #c875a8; border-color: #c875a8; }
+    .cb.w4 input:checked + .box { background: #c99b3b; border-color: #c99b3b; }
+
+    .sidebar {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sidebar .title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .sidebar .totals {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar .totals strong { color: var(--text); }
+
+    .hp-item { display: flex; flex-direction: column; gap: 4px; }
+    .hp-item .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .hp-item .track {
+      height: 5px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .hp-item .fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.45s ease;
+    }
+
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .weekly-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .week-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .week-item .wlabel {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .week-item .wval {
+      font-size: 1.25rem;
+      font-weight: 650;
+    }
+    .week-item .bar {
+      height: 4px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .week-item .bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.45s ease;
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    .note .actions { display: flex; gap: 4px; }
+    .note .actions button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    .note .actions .edit:hover { color: var(--accent); }
+    .note .actions .del:hover { color: var(--red); }
+
+    .scroll-x { overflow-x: auto; }
+    .scroll-x::-webkit-scrollbar { height: 4px; }
+    .scroll-x::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .planner-top { grid-template-columns: 1fr 1fr; }
+      .planner-top .chart-box { grid-column: 1 / -1; }
+      .main-grid { grid-template-columns: 1fr; }
+      .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .sidebar .totals { grid-column: 1 / -1; }
+    }
+    @media (max-width: 768px) {
+      .app-header { padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+      .nav-tabs { order: 3; width: 100%; justify-content: center; }
+      .planner-top { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .bottom-row { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr; }
+      .timer-ring-wrap { width: 240px; height: 240px; }
+      .timer-time .digits { font-size: 3rem; }
+      .habit-table { min-width: 680px; font-size: 0.72rem; }
+    }
+    @media (max-width: 480px) {
+      .planner-top { grid-template-columns: 1fr; }
+      .login-card { padding: 32px 22px; }
+      .weekly-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN ==================== -->
+  <div id="loginView" class="view active">
+    <div class="aurora">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <div class="login-card">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        <span>Nexus</span>
+      </div>
+
+      <h1 class="login-title">Welcome back</h1>
+      <p class="login-sub">Sign in to access Timer & Habit Tracker</p>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="username" placeholder=" " required autocomplete="username">
+          <label for="username">Username</label>
+        </div>
+
+        <div class="field">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <input type="password" id="password" placeholder=" " required autocomplete="current-password">
+          <label for="password">Password</label>
+          <button type="button" class="toggle-pw" id="togglePw" aria-label="Toggle password">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <div class="login-actions">
+          <label class="remember">
+            <input type="checkbox" checked> Remember me
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-login" id="loginBtn">
+          <span class="btn-text">Sign in to Planner</span>
+        </button>
+        <div class="error" id="errorMsg"></div>
+      </form>
+
+      <div class="divider"><hr> SECURE ACCESS <hr></div>
+      <p class="hint">Username: Abolfazl · Password: A09308449819f</p>
+    </div>
+  </div>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div id="appShell" class="view">
+    <header class="app-header">
+      <div class="app-brand">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        Nexus
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-page="timer">Timer</button>
+        <button class="nav-tab" data-page="planner">Planner</button>
+      </nav>
+
+      <div class="header-right">
+        <span class="user-chip" id="userChip">Abolfazl</span>
+        <button class="btn btn-danger" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <!-- TIMER PAGE -->
+    <div id="timerPage">
+      <div class="content">
+        <div class="timer-hero">
+          <h1>Focus Timer</h1>
+          <p>Stay productive with the Pomodoro technique</p>
+        </div>
+
+        <div class="mode-pills">
+          <button class="mode-pill active" data-mode="pomodoro">Pomodoro</button>
+          <button class="mode-pill" data-mode="short">Short Break</button>
+          <button class="mode-pill" data-mode="long">Long Break</button>
+        </div>
+
+        <div class="timer-ring-wrap">
+          <svg viewBox="0 0 260 260">
+            <circle class="timer-ring-bg" cx="130" cy="130" r="120"/>
+            <circle class="timer-ring-progress" id="timerRing" cx="130" cy="130" r="120"/>
+          </svg>
+          <div class="timer-time">
+            <div class="digits" id="timerDigits">25:00</div>
+            <div class="label" id="timerLabel">Focus</div>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button class="btn btn-ghost" id="resetTimer">Reset</button>
+          <button class="btn btn-primary" id="toggleTimer">Start</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="num" id="statSessions">0</div>
+            <div class="lbl">Sessions</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" id="statFocus">0m</div>
+            <div class="lbl">Focus time</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" id="statBreaks">0</div>
+            <div class="lbl">Breaks</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANNER PAGE -->
+    <div id="plannerPage" style="display:none">
+      <div class="content">
+        <div class="planner-top">
+          <div class="card">
+            <div class="label">Habit Tracker</div>
+            <div class="value" style="font-size:1.15rem">June 2024</div>
+            <div class="sub">30 days</div>
+          </div>
+
+          <div class="card chart-box">
+            <div class="label">Daily progress</div>
+            <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8b7cf6" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#8b7cf6" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <polyline id="chartLine" points="" stroke="#8b7cf6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <polygon id="chartArea" points="" fill="url(#areaGrad)"/>
+            </svg>
+          </div>
+
+          <div class="card kpi" style="text-align:center;display:flex;flex-direction:column;justify-content:center">
+            <div class="value" id="overallPercent">0%</div>
+            <div class="label">Overall</div>
+          </div>
+
+          <div class="card donut-wrap">
+            <div class="donut">
+              <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+                <circle id="donutCircle" cx="30" cy="30" r="24" fill="none" stroke="#8b7cf6" stroke-width="6"
+                  stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+              </svg>
+              <div class="center" id="donutPercent">0%</div>
+            </div>
+            <div>
+              <div class="label">Completed</div>
+              <div class="sub" id="doneSummary">0 / 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <div class="table-card">
+            <div class="table-head">
+              <h3>Habits</h3>
+              <button class="btn btn-ghost" id="resetAllBtn" style="padding:6px 16px;font-size:0.78rem">Reset all</button>
+            </div>
+            <div class="scroll-x">
+              <table class="habit-table">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sidebar">
+            <div class="title">Progress by habit</div>
+            <div class="totals">
+              <span>Total done</span>
+              <span><strong id="doneCount">0</strong> / <span id="totalCount">0</span></span>
+            </div>
+            <div id="sidebarProgress"></div>
+          </div>
+        </div>
+
+        <div class="bottom-row">
+          <div class="card">
+            <div class="label" style="margin-bottom:12px">Weekly progress</div>
+            <div class="weekly-grid" id="weeklyGrid"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div class="label">Notes</div>
+              <button class="btn btn-ghost" id="addNoteBtn" style="padding:4px 14px;font-size:0.75rem">+ Add</button>
+            </div>
+            <div class="notes-list" id="notesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const VALID_USER = "Abolfazl";
+    const VALID_PASS = "A09308449819f";
+
+    // ---------- Views ----------
+    const loginView = document.getElementById("loginView");
+    const appShell  = document.getElementById("appShell");
+    const timerPage = document.getElementById("timerPage");
+    const plannerPage = document.getElementById("plannerPage");
+
+    function showLogin() {
+      loginView.classList.add("active");
+      appShell.classList.remove("active");
+      sessionStorage.removeItem("nexusLoggedIn");
+    }
+
+    function showApp() {
+      loginView.classList.remove("active");
+      appShell.classList.add("active");
+      sessionStorage.setItem("nexusLoggedIn", "true");
+      switchPage("timer");
+    }
+
+    if (sessionStorage.getItem("nexusLoggedIn") === "true") {
+      showApp();
+    }
+
+    // ---------- Login ----------
+    const form = document.getElementById("loginForm");
+    const userInput = document.getElementById("username");
+    const passInput = document.getElementById("password");
+    const loginBtn  = document.getElementById("loginBtn");
+    const errorMsg  = document.getElementById("errorMsg");
+    const togglePw  = document.getElementById("togglePw");
+
+    togglePw.addEventListener("click", () => {
+      const isPass = passInput.type === "password";
+      passInput.type = isPass ? "text" : "password";
+      const svg = togglePw.querySelector("svg");
+      svg.innerHTML = isPass
+        ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`
+        : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (loginBtn.classList.contains("loading")) return;
+
+      const u = userInput.value.trim();
+      const p = passInput.value.trim();
+
+      if (!u || !p) {
+        errorMsg.textContent = "Please fill in both fields.";
+        errorMsg.classList.add("show");
+        return;
+      }
+
+      loginBtn.classList.add("loading");
+      errorMsg.classList.remove("show");
+
+      setTimeout(() => {
+        loginBtn.classList.remove("loading");
+        if (u === VALID_USER && p === VALID_PASS) {
+          document.getElementById("userChip").textContent = u;
+          showApp();
+        } else {
+          errorMsg.textContent = "Invalid username or password.";
+          errorMsg.classList.add("show");
+        }
+      }, 800);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", showLogin);
+
+    document.querySelectorAll(".nav-tab").forEach(tab => {
+      tab.addEventListener("click", () => switchPage(tab.dataset.page));
+    });
+
+    function switchPage(page) {
+      document.querySelectorAll(".nav-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.page === page);
+      });
+      timerPage.style.display = page === "timer" ? "block" : "none";
+      plannerPage.style.display = page === "planner" ? "block" : "none";
+      if (page === "planner" && typeof renderAll === "function") renderAll();
+    }
+
+    // ---------- TIMER ----------
+    const MODES = {
+      pomodoro: { seconds: 25 * 60, label: "Focus", color: "#6c8cff" },
+      short:    { seconds: 5 * 60,  label: "Short Break", color: "#5ecf8a" },
+      long:     { seconds: 15 * 60, label: "Long Break", color: "#8b7cf6" }
+    };
+
+    let currentMode = "pomodoro";
+    let remaining = MODES.pomodoro.seconds;
+    let totalSeconds = MODES.pomodoro.seconds;
+    let timerId = null;
+    let running = false;
+    let sessions = 0;
+    let focusMinutes = 0;
+    let breaks = 0;
+
+    const ring = document.getElementById("timerRing");
+    const digits = document.getElementById("timerDigits");
+    const label = document.getElementById("timerLabel");
+    const toggleBtn = document.getElementById("toggleTimer");
+    const CIRC = 2 * Math.PI * 120; // ≈ 754
+
+    ring.style.strokeDasharray = CIRC;
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+    }
+
+    function updateRing() {
+      const progress = remaining / totalSeconds;
+      ring.style.strokeDashoffset = CIRC * (1 - progress);
+      ring.style.stroke = MODES[currentMode].color;
+    }
+
+    function updateDisplay() {
+      digits.textContent = formatTime(remaining);
+      label.textContent = MODES[currentMode].label;
+      updateRing();
+    }
+
+    function setMode(mode) {
+      if (running) stopTimer();
+      currentMode = mode;
+      remaining = MODES[mode].seconds;
+      totalSeconds = MODES[mode].seconds;
+      document.querySelectorAll(".mode-pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.mode === mode);
+      });
+      updateDisplay();
+    }
+
+    function startTimer() {
+      if (running) return;
+      running = true;
+      toggleBtn.textContent = "Pause";
+      timerId = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          remaining = 0;
+          updateDisplay();
+          stopTimer();
+          onComplete();
+          return;
+        }
+        updateDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      running = false;
+      clearInterval(timerId);
+      timerId = null;
+      toggleBtn.textContent = "Start";
+    }
+
+    function resetTimer() {
+      stopTimer();
+      remaining = totalSeconds;
+      updateDisplay();
+    }
+
+    function onComplete() {
+      if (currentMode === "pomodoro") {
+        sessions++;
+        focusMinutes += 25;
+        document.getElementById("statSessions").textContent = sessions;
+        document.getElementById("statFocus").textContent = focusMinutes + "m";
+      } else {
+        breaks++;
+        document.getElementById("statBreaks").textContent = breaks;
+      }
+      // soft notification
+      if (Notification.permission === "granted") {
+        new Notification("Nexus Timer", { body: MODES[currentMode].label + " finished!" });
+      }
+    }
+
+    document.querySelectorAll(".mode-pill").forEach(p => {
+      p.addEventListener("click", () => setMode(p.dataset.mode));
+    });
+    toggleBtn.addEventListener("click", () => running ? stopTimer() : startTimer());
+    document.getElementById("resetTimer").addEventListener("click", resetTimer);
+
+    // request notification permission quietly
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+
+    updateDisplay();
+
+    // ---------- PLANNER ----------
+    const HABITS_DATA = [
+      { id: 1, icon: "💻", title: "2h Programming" },
+      { id: 2, icon: "🥊", title: "2h Boxing" },
+      { id: 3, icon: "🛏️", title: "8h Sleep" },
+      { id: 4, icon: "🚿", title: "Shower & brush" },
+      { id: 5, icon: "🧘", title: "2h English" },
+      { id: 6, icon: "✈️", title: "1h German" },
+      { id: 7, icon: "🧠", title: "1h School study" },
+      { id: 8, icon: "💪", title: "30m Exercise" },
+      { id: 9, icon: "✅", title: "All tasks done" }
+    ];
+
+    const DAYS = 30;
+    const WEEK_NAMES = ["Week 1", "Week 2", "Week 3", "Week 4"];
+    const WEEK_CLS = ["w1", "w2", "w3", "w4"];
+    const WEEK_COLORS = ["#5f8cff", "#79a86b", "#c875a8", "#c99b3b"];
+    const DAY_LABELS = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
+
+    let habits = [];
+    let notes = [];
+
+    function saveState() {
+      localStorage.setItem("habitTrackerData", JSON.stringify({
+        habits: habits.map(h => ({ id: h.id, days: h.days })),
+        notes
+      }));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem("habitTrackerData");
+      if (!raw) return false;
+      try {
+        const data = JSON.parse(raw);
+        const map = {};
+        HABITS_DATA.forEach(h => map[h.id] = h);
+        habits = (data.habits || []).map(h => ({
+          ...map[h.id],
+          days: h.days || new Array(DAYS).fill(false)
+        })).filter(h => h.title);
+        HABITS_DATA.forEach(h => {
+          if (!habits.find(x => x.id === h.id)) {
+            habits.push({ ...h, days: new Array(DAYS).fill(false) });
+          }
+        });
+        notes = data.notes || [];
+        return true;
+      } catch { return false; }
+    }
+
+    function initData() {
+      if (!loadState()) {
+        habits = HABITS_DATA.map(h => ({ ...h, days: new Array(DAYS).fill(false) }));
+        notes = [
+          { id: 1, text: "⭐ Gym fee" },
+          { id: 2, text: "📅 Weekly plan" },
+          { id: 3, text: "🔔 Reminders" }
+        ];
+      }
+      habits.forEach(h => {
+        if (!h.days || h.days.length !== DAYS) h.days = new Array(DAYS).fill(false);
+      });
+      saveState();
+    }
+
+    function renderTable() {
+      let head = `<tr><th style="text-align:left;padding-left:6px">Habit</th>`;
+      for (let w = 0; w < 4; w++) {
+        head += `<th class="week ${WEEK_CLS[w]}" colspan="7">${WEEK_NAMES[w]}</th>`;
+      }
+      head += `</tr><tr><th></th>`;
+      for (let w = 0; w < 4; w++) {
+        for (let d = 0; d < 7; d++) head += `<th>${DAY_LABELS[d]}</th>`;
+      }
+      head += `</tr>`;
+      document.getElementById("tableHead").innerHTML = head;
+
+      let body = "";
+      habits.forEach(habit => {
+        body += `<tr><td class="name"><span class="icon">${habit.icon}</span>${habit.title}</td>`;
+        for (let w = 0; w < 4; w++) {
+          for (let d = 0; d < 7; d++) {
+            const idx = w * 7 + d;
+            const checked = habit.days[idx] || false;
+            body += `<td>
+              <label class="cb ${WEEK_CLS[w]}">
+                <input type="checkbox" data-habit="${habit.id}" data-day="${idx}" ${checked ? "checked" : ""}>
+                <span class="box"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
+              </label>
+            </td>`;
+          }
+        }
+        body += `</tr>`;
+      });
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = body;
+
+      tbody.querySelectorAll("input[type=checkbox]").forEach(cb => {
+        cb.addEventListener("change", function () {
+          const habit = habits.find(h => h.id === parseInt(this.dataset.habit));
+          if (habit) {
+            habit.days[parseInt(this.dataset.day)] = this.checked;
+            saveState();
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function renderSidebar() {
+      let totalDone = 0, totalAll = 0, html = "";
+      habits.forEach((h, i) => {
+        const done = h.days.filter(Boolean).length;
+        const pct = Math.round((done / DAYS) * 100);
+        totalDone += done;
+        totalAll += DAYS;
+        const color = WEEK_COLORS[i % 4];
+        html += `<div class="hp-item">
+          <div class="row"><span>${h.icon} ${h.title}</span><span>${done}/${DAYS}</span></div>
+          <div class="track"><div class="fill" style="width:${pct}%;background:${color}"></div></div>
+        </div>`;
+      });
+      document.getElementById("sidebarProgress").innerHTML = html;
+      document.getElementById("doneCount").textContent = totalDone;
+      document.getElementById("totalCount").textContent = totalAll;
+      document.getElementById("doneSummary").textContent = `${totalDone} / ${totalAll}`;
+    }
+
+    function renderOverall() {
+      let done = 0, all = 0;
+      habits.forEach(h => { done += h.days.filter(Boolean).length; all += DAYS; });
+      const pct = all === 0 ? 0 : Math.round((done / all) * 100);
+      document.getElementById("overallPercent").textContent = pct + "%";
+      document.getElementById("donutPercent").textContent = pct + "%";
+      const circ = 150.8;
+      document.getElementById("donutCircle").style.strokeDashoffset = circ - (circ * pct / 100);
+    }
+
+    function renderWeekly() {
+      let html = "";
+      for (let w = 0; w < 4; w++) {
+        let done = 0, total = 0;
+        habits.forEach(h => {
+          for (let d = w * 7; d < Math.min((w + 1) * 7, DAYS); d++) {
+            total++;
+            if (h.days[d]) done++;
+          }
+        });
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        const color = WEEK_COLORS[w];
+        html += `<div class="week-item">
+          <div class="wlabel">${WEEK_NAMES[w]}</div>
+          <div class="wval" style="color:${color}">${pct}%</div>
+          <div class="bar"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+        </div>`;
+      }
+      document.getElementById("weeklyGrid").innerHTML = html;
+    }
+
+    function renderNotes() {
+      const list = document.getElementById("notesList");
+      list.innerHTML = notes.map(n => `
+        <div class="note" data-id="${n.id}">
+          <span>${n.text}</span>
+          <div class="actions">
+            <button class="edit" data-id="${n.id}">✎</button>
+            <button class="del" data-id="${n.id}">✕</button>
+          </div>
+        </div>`).join("");
+
+      list.querySelectorAll(".del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          notes = notes.filter(n => n.id !== parseInt(btn.dataset.id));
+          saveState();
+          renderNotes();
+        });
+      });
+      list.querySelectorAll(".edit").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const note = notes.find(n => n.id === parseInt(btn.dataset.id));
+          if (!note) return;
+          const t = prompt("Edit note", note.text);
+          if (t !== null && t.trim()) {
+            note.text = t.trim();
+            saveState();
+            renderNotes();
+          }
+        });
+      });
+    }
+
+    function renderDailyChart() {
+      const pcts = [];
+      for (let d = 0; d < DAYS; d++) {
+        let done = 0;
+        habits.forEach(h => { if (h.days[d]) done++; });
+        pcts.push(habits.length ? Math.round((done / habits.length) * 100) : 0);
+      }
+      const w = 300, h = 60, pad = 6;
+      const chartW = w - pad * 2, chartH = h - pad * 2;
+      const step = chartW / (DAYS - 1 || 1);
+      let points = "", area = "";
+      for (let i = 0; i < DAYS; i++) {
+        const x = pad + i * step;
+        const y = pad + chartH - (pcts[i] / 100) * chartH;
+        points += `${x},${y} `;
+        area += `${x},${y} `;
+      }
+      const lastX = pad + (DAYS - 1) * step;
+      area += `${lastX},${pad + chartH} ${pad},${pad + chartH}`;
+      document.getElementById("chartLine").setAttribute("points", points.trim());
+      document.getElementById("chartArea").setAttribute("points", area.trim());
+    }
+
+    function renderAll() {
+      renderTable();
+      renderSidebar();
+      renderOverall();
+      renderWeekly();
+      renderNotes();
+      renderDailyChart();
+    }
+
+    document.getElementById("addNoteBtn").addEventListener("click", () => {
+      const t = prompt("New note");
+      if (t && t.trim()) {
+        const maxId = notes.reduce((m, n) => Math.max(m, n.id || 0), 0);
+        notes.push({ id: maxId + 1, text: t.trim() });
+        saveState();
+        renderNotes();
+      }
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      if (!confirm("Reset all habits and notes?")) return;
+      habits.forEach(h => h.days = new Array(DAYS).fill(false));
+      notes = [];
+      saveState();
+      renderAll();
+    });
+
+    initData();
+    if (sessionStorage.getItem("nexusLoggedIn") === "true") renderAll();
+
+    console.log("Nexus Pro loaded");
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>بهارات | فروشگاه ادویه</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #1e160f, #0a0704);
+            font-family: 'Vazirmatn', 'Segoe UI', system-ui, Tahoma, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* صفحه ورود - بزرگتر و جادارتر */
+        .login-container {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(26, 20, 15, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 2.5rem;
+            border: 1px solid #E0A82B;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+            animation: fadeInScale 0.5s ease;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #F9D56E, #E0A82B);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: #ffffff;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .login-icon {
+            font-size: 4.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.8rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.7rem;
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1.2rem 1rem;
+            background: #1f1812;
+            border: 1px solid #7a5a3a;
+            border-radius: 30px;
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #E0A82B;
+            box-shadow: 0 0 0 3px rgba(224, 168, 43, 0.3);
+        }
+
+        .input-group input::placeholder {
+            color: #a08c6e;
+            font-size: 0.95rem;
+        }
+
+        .error-msg {
+            color: #ff8a7a;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1.1rem;
+            background: #D98E2C;
+            border: none;
+            border-radius: 40px;
+            color: #1f160f;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            margin-top: 0.8rem;
+        }
+
+        .login-btn:hover {
+            background: #ffb347;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(217, 142, 44, 0.4);
+        }
+
+        .decor-text {
+            text-align: center;
+            margin-top: 1.8rem;
+            color: #ffffff;
+            opacity: 0.6;
+            font-size: 0.75rem;
+        }
+
+        /* صفحه اصلی */
+        .main-site {
+            display: none;
+            width: 100%;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .editorial-header {
+            border-bottom: 2px solid rgba(218, 165, 32, 0.5);
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #F9D56E, #E0A82B);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+
+        .brand p {
+            color: #ffffff;
+            opacity: 0.7;
+            font-size: 0.7rem;
+        }
+
+        .welcome-user {
+            background: #2a211a;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            border: 1px solid #e0a82b60;
+        }
+
+        .welcome-user span {
+            color: #ffffff;
+        }
+
+        .logout-btn {
+            background: #632c1e;
+            border: none;
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #c23b1e;
+        }
+
+        .cart-widget {
+            background: #2a211a;
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            border: 1px solid #e0a82b60;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cart-widget:hover {
+            background: #3f2e22;
+            transform: scale(1.02);
+        }
+
+        .cart-icon {
+            font-size: 1.6rem;
+        }
+
+        .cart-count {
+            background: #E0A82B;
+            color: #1f160f;
+            border-radius: 30px;
+            padding: 2px 10px;
+            font-weight: bold;
+        }
+
+        .cart-total {
+            color: #ffffff;
+            font-size: 0.7rem;
+        }
+
+        .editorial-menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            background: rgba(30, 22, 16, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            border: 1px solid rgba(218, 165, 32, 0.4);
+            margin: 1rem 0;
+        }
+
+        .menu-item {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .menu-item.active, .menu-item:hover {
+            background: #D98E2C;
+            color: #1f160f;
+        }
+
+        .search-area {
+            background: rgba(25, 18, 12, 0.9);
+            border-radius: 60px;
+            margin: 1.5rem 0;
+            border: 1px solid #7a5a3a;
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            background: #1f1812;
+            border-radius: 60px;
+            padding: 0.2rem 0.2rem 0.2rem 1rem;
+        }
+
+        .search-wrapper span {
+            color: #ffffff;
+        }
+
+        #searchInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 1rem;
+            color: #ffffff;
+            outline: none;
+            font-family: inherit;
+        }
+
+        #searchInput::placeholder {
+            color: #a08c6e;
+        }
+
+        .clear-search {
+            background: #2f241b;
+            border: none;
+            color: #ffffff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            border-radius: 50px;
+        }
+
+        .clear-search:hover {
+            background: #D98E2C;
+            color: #1f160f;
+        }
+
+        .ad-super-section {
+            background: linear-gradient(125deg, #241c14, #130e09);
+            border-right: 6px solid #E0A82B;
+            border-radius: 38px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .ad-title {
+            color: #ffffff;
+        }
+
+        .ad-title span {
+            color: #F5B642;
+        }
+
+        .ad-products-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .ad-card {
+            background: #1b140e;
+            border-radius: 30px;
+            padding: 0.7rem;
+            width: 170px;
+            text-align: center;
+            border: 1px solid #7c5c3a;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .ad-card:hover {
+            border-color: #E0A82B;
+            transform: translateY(-5px);
+        }
+
+        .ad-card b {
+            color: #ffffff;
+        }
+
+        .ad-emoji {
+            font-size: 2.5rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .product-card {
+            background: rgba(26, 20, 15, 0.85);
+            backdrop-filter: blur(5px);
+            border-radius: 35px;
+            padding: 1rem;
+            border: 1px solid #5f442a;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            border-color: #E0A82B;
+            background: #2f231c;
+            transform: translateY(-5px);
+        }
+
+        .product-header {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .product-emoji {
+            font-size: 2.5rem;
+            background: #382918;
+            width: 65px;
+            height: 65px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .product-category {
+            font-size: 0.65rem;
+            background: #4e3521;
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            color: #ffffff;
+        }
+
+        .product-desc {
+            font-size: 0.8rem;
+            color: #ffffff;
+            opacity: 0.8;
+            margin: 10px 0;
+        }
+
+        .price-buy {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .price {
+            color: #F5B642;
+            font-weight: bold;
+        }
+
+        .add-to-cart {
+            background: #D98E2C;
+            border: none;
+            color: #1f160f;
+            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            left: -380px;
+            top: 0;
+            width: 360px;
+            height: 100%;
+            background: #1a130e;
+            border-right: 2px solid #E0A82B;
+            transition: left 0.3s;
+            z-index: 1000;
+            padding: 1.2rem;
+            overflow-y: auto;
+        }
+
+        .cart-sidebar.open {
+            left: 0;
+        }
+
+        .cart-sidebar h3 {
+            color: #ffffff;
+        }
+
+        .cart-sidebar .cart-header span {
+            color: #ffffff;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #D98E2C;
+            color: #1f160f;
+            padding: 10px 20px;
+            border-radius: 50px;
+            z-index: 2000;
+            animation: fadeInUp 0.3s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            color: #ffffff;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.6;
+            border-top: 1px solid #5e3f24;
+            padding-top: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .login-container {
+                max-width: 90%;
+                padding: 1.8rem;
+            }
+            .cart-sidebar {
+                width: 300px;
+            }
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- صفحه ورود / دریافت نام کاربر (بزرگ و جادار) -->
+    <div id="loginPage" class="login-container">
+        <div class="login-header">
+            <div class="login-icon">🌶️</div>
+            <h1>بهارات اسپایس</h1>
+            <p>فروشگاه تخصصی ادویه‌های اصیل</p>
+        </div>
+        <div class="input-group">
+            <label>👤 نام شما</label>
+            <input type="text" id="userName" placeholder="مثال: علی" maxlength="30">
+            <div class="error-msg" id="nameError">نام باید حداقل ۲ حرف باشد</div>
+        </div>
+        <div class="input-group">
+            <label>📞 شماره تماس</label>
+            <input type="tel" id="userPhone" placeholder="مثال: 09123456789" maxlength="11">
+            <div class="error-msg" id="phoneError">شماره باید ۱۱ رقم باشد</div>
+        </div>
+        <button class="login-btn" id="enterBtn">✦ ورود به فروشگاه ✦</button>
+        <div class="decor-text">عطر ادویه‌های اصیل در انتظار شماست</div>
+    </div>
+
+    <!-- صفحه اصلی سایت -->
+    <div id="mainSite" class="main-site">
+        <div class="app-container">
+            <div class="editorial-header">
+                <div class="brand">
+                    <h1>🌶️ بهارات | ادویه اصیل</h1>
+                    <p>منوی هوشمند . جستوجوی پویا . ضمانت کالا</p>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <div class="welcome-user" id="welcomeBox">
+                        <span>👋</span>
+                        <span id="welcomeName"></span>
+                        <button class="logout-btn" id="logoutBtn">🚪 خروج</button>
+                    </div>
+                    <div class="cart-widget" id="cartWidget">
+                        <div class="cart-icon">🛒</div>
+                        <div class="cart-info">
+                            <div class="cart-count" id="cartCount">0</div>
+                            <div class="cart-total" id="cartTotalPrice">۰ تومان</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="editorial-menu" id="editorialMenu">
+                <button data-filter="all" class="menu-item active">📋 همه</button>
+                <button data-filter="پایه" class="menu-item">🧂 پایه</button>
+                <button data-filter="خورشتی" class="menu-item">🍲 خورشتی</button>
+                <button data-filter="کبابی" class="menu-item">🍗 کبابی</button>
+                <button data-filter="فست فود" class="menu-item">🍔 فست فود</button>
+                <button data-filter="عطری" class="menu-item">🌸 عطری</button>
+                <button data-filter="چاشنی" class="menu-item">🥄چاشنی</button>
+            </div>
+
+            <div class="search-area">
+                <div class="search-wrapper">
+                    <span>🔍</span>
+                    <input type="text" id="searchInput" placeholder="جستجوی ادویه ...">
+                    <button class="clear-search" id="clearSearchBtn">✕</button>
+                </div>
+            </div>
+
+            <div class="ad-super-section">
+                <div class="ad-title"><span>⭐</span> ادویه‌های ویژه بهارات</div>
+                <div id="adProductsContainer" class="ad-products-container"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between;" class="section-title">
+                <span>🌿 محصولات ما</span>
+                <span id="resultCount"></span>
+            </div>
+            <div id="productsGrid" class="product-grid"></div>
+            <footer>🧡 بهارات · بهترین انتخاب برای آشپزی شما</footer>
+        </div>
+    </div>
+
+    <div class="overlay" id="cartOverlay"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header" style="display: flex; justify-content: space-between;">
+            <h3>🛍️ سبد خرید</h3>
+            <button id="closeCartBtn" style="background:none; border:none; color:#E0A82B; font-size:1.5rem; cursor:pointer;">✖</button>
+        </div>
+        <div id="cartItemsList" style="color:#ffffff;">سبد خرید خالی است</div>
+        <div class="cart-footer" style="margin-top: 1rem;">
+            <div style="color:#ffffff;">جمع کل: <strong id="sidebarTotalPrice" style="color:#F5B642;">۰ تومان</strong></div>
+            <button id="checkoutBtn" style="background:#D98E2C; border:none; border-radius:40px; padding:10px; margin-top:10px; width:100%; cursor:pointer; font-weight:bold;">✅ نهایی‌سازی خرید</button>
+        </div>
+    </div>
+
+    <script>
+        // ======================== محصولات ========================
+        const PRODUCTS = [
+            { id: 1, name: "زردچوبه", cat: "پایه", desc: "آنتی‌اکسیدان قوی، رنگ دهنده طبیعی", price: 28000, emoji: "🟡", intensity: 94 },
+            { id: 2, name: "فلفل سیاه", cat: "پایه", desc: "طعم تند، هضم کننده قوی", price: 35000, emoji: "⚫", intensity: 96 },
+            { id: 3, name: "فلفل قرمز", cat: "پایه", desc: "تیزی و حرارت، محرک متابولیسم", price: 32000, emoji: "🔥", intensity: 93 },
+            { id: 4, name: "پودر سیر", cat: "چاشنی", desc: "عطر و طعم سیر تازه", price: 33000, emoji: "🧄", intensity: 89 },
+            { id: 5, name: "پودر دارچین", cat: "پایه", desc: "شیرین و گرم، مفید برای قلب", price: 49000, emoji: "🪵", intensity: 92 },
+            { id: 6, name: "زنجبیل", cat: "پایه", desc: "نیروبخش، ضد تهوع", price: 44000, emoji: "🫚", intensity: 93 },
+            { id: 7, name: "گل محمدی", cat: "عطری", desc: "عطر دل انگیز، دمنوش آرامش بخش", price: 52000, emoji: "🌸", intensity: 91 },
+            { id: 8, name: "زیره سبز", cat: "پایه", desc: "کاهش نفخ، لاغری", price: 39000, emoji: "🌾", intensity: 90 },
+            { id: 9, name: "آویشن", cat: "عطری", desc: "ضد میکروب، ضد سرفه", price: 34000, emoji: "🌿", intensity: 92 },
+            { id: 10, name: "هل اکبر", cat: "پایه", desc: "بزرگ و خوش عطر", price: 89000, emoji: "🟢", intensity: 95 },
+            { id: 11, name: "ادویه قیمه", cat: "خورشتی", desc: "مخصوص قیمه و قیمه", price: 55000, emoji: "🥘", intensity: 93 },
+            { id: 12, name: "کاری", cat: "چاشنی", desc: "طعم هندی، مناسب مرغ", price: 47000, emoji: "🍛", intensity: 91 },
+            { id: 13, name: "مرغ سلطنتی", cat: "کبابی", desc: "مرینیت مرغ به سبک سلطنتی", price: 62000, emoji: "🍗", intensity: 96 },
+            { id: 14, name: "کباب تابه‌ای", cat: "کبابی", desc: "طعم اصیل کباب تابه‌ای", price: 53000, emoji: "🍳", intensity: 94 },
+            { id: 15, name: "ادویه کتلت", cat: "فست فود", desc: "ترکیب عالی برای کتلت", price: 40000, emoji: "🥩", intensity: 92 },
+            { id: 16, name: "ادویه آبگوشت", cat: "خورشتی", desc: "طعم سنتی دیزی", price: 45000, emoji: "🍲", intensity: 93 },
+            { id: 17, name: " پولیبر", cat: " چاشنی", desc: "چاشنی سالاد و خوراک الویه ", price: 49000, emoji: "🔴", intensity: 80 },
+            { id: 18, name: "فلفل سفید", cat: "پایه", desc: "برای انواع سوپ ", price: 45000, emoji: "⚪", intensity: 93 },
+            { id: 19, name: "ادویه پیتزا", cat: "فست فود", desc: "گیاهان ایتالیایی", price: 49000, emoji: "🍕", intensity: 94 },
+            { id: 20, name: "پودر پیاز", cat: "چاشنی", desc: " جایگزین پیاز برای لعاب بیشتر ", price: 28000, emoji: "🧅", intensity: 94 },
+            { id: 21, name: " دارچین سیگاری", cat: "عطری", desc: "برای انواع دمنوش و چای", price: 35000, emoji: "🟤", intensity: 86},
+            { id: 22, name: " پاپریکا", cat: "چاشنی", desc: "جهت استفاده در مرغ و ماکارانی", price: 32000, emoji: "🔴", intensity: 90 },
+            { id: 23, name: "پودر گوجه", cat: "چاشنی", desc: "جایگزین رب ", price: 33000, emoji: "🍅", intensity: 89 },
+            { id: 24, name: " قرمه سبزی ", cat: "خورشتی", desc: "برای قرمه ای با لعاب بیشتر", price: 49000, emoji: "🫘", intensity: 80 },
+            { id: 25, name: "ادویه ترشی", cat: "چاشنی", desc: " استفاده در ترشی ", price: 44000, emoji: "🍆", intensity: 93 },
+            { id: 26, name: "پلویی ", cat: "چاشنی", desc: "استفاده در پلو", price: 52000, emoji: "🍚", intensity: 91 },
+            { id: 27, name: "ماست و دوغ", cat: "چاشنی", desc: "استفاده در دوغ و ماست", price: 39000, emoji: "🥛", intensity: 90 },
+            { id: 28, name: "عثمانی", cat: "چاشنی", desc: "ضد التهاب و ضد اکسیدانی", price: 34000, emoji: "🌿", intensity: 80 },
+            { id: 29, name: "ادویه کاچی ", cat: "چاشنی", desc: "برای استفاده در کاچی", price: 89000, emoji: "🍘", intensity: 95 },
+            { id: 30, name: " همبرگر فرانسوی", cat: "فست فود", desc: "استفاده برای همبرگر های خوشمزه", price: 55000, emoji: "🍔", intensity: 93 },
+            { id: 31, name: "پیراشکی", cat: "فست فود", desc: "مناسب برای پیراشکی", price: 47000, emoji: "🥟", intensity: 91 },
+            { id: 32, name: "پیاز و جعفری ", cat: "چاشنی", desc: " چاشنی غذا های فست و فودی ", price: 62000, emoji: "🧅🍀", intensity: 96 },
+            { id: 33, name: "زعتر مراکشی ", cat: "چاشنی", desc: "مناسب استفاده بر روی پنیر و سالاد ", price: 53000, emoji: "🧀", intensity: 94 },
+            { id: 34, name: "باربیکیو ", cat: "فست فود", desc: " برای استفاده ی مرغ و فست و فود", price: 40000, emoji: "🥩", intensity: 92 },
+            { id: 35, name: "چیکن عربی ", cat: "چاشنی", desc: "تهیه مرغ رستورانی", price: 45000, emoji: "🍗", intensity: 88 },
+            { id: 36, name: " روکش سوخاری", cat: " فست و فود", desc: "  طعم یک سوخاری بازاری  ", price: 49000, emoji: "🍗", intensity: 80 },
+            { id: 37, name: "مرینت سوخاری ", cat: "فست و فود", desc: "  طمع دار کردن انواع سوخاری ", price: 45000, emoji: "🍗", intensity: 93 },
+            { id: 38, name: " همبرگر مخصوص", cat: "فست فود", desc: "مناسب انواع گوشت ", price: 49000, emoji: "🍔", intensity: 94 },
+            { id: 31, name: "بهارات عربی", cat: "چاشنی ", desc: "پلو و مرینت مرغ وگوشت  ", price: 47000, emoji: "🟤", intensity: 91 },
+            { id: 32, name: " پودر کره ", cat: "چاشنی", desc: "جایگزین کره", price: 62000, emoji: "🧈", intensity: 96 },
+            { id: 33, name: "چهار زیره  ", cat: "چاشنی", desc: "مناسب استفاده در آش و کاچی", price: 53000, emoji: "🍲", intensity: 94 },
+            { id: 34, name: "تندوری ", cat: " چاشنی", desc: "    مناسب استفاده جوجه_سوپ_مرغ ", price: 40000, emoji: "🔥", intensity: 92 },
+            { id: 35, name: "چیکن عربی ", cat: "چاشنی", desc: "تهیه مرغ رستورانی", price: 45000, emoji: "🍗", intensity: 88 },
+            { id: 36, name: " سیر و کره ", cat: " چاشنی ", desc: "  مناسب برای تمام غذا ها  ", price: 49000, emoji: "🧈🧄", intensity: 80 },
+            { id: 37, name: "چوجه کباب", cat: "کبابی", desc: "مرینیت جوجه کباب", price: 56000, emoji: "🔥", intensity: 95 }
+        ];
+
+        
+        let activeCategory = "all";
+        let searchQuery = "";
+        let cart = [];
+        let currentUser = { name: "", phone: "" };
+
+        // ========== مدیریت صفحه ورود ==========
+        const loginPage = document.getElementById("loginPage");
+        const mainSite = document.getElementById("mainSite");
+        const userNameInput = document.getElementById("userName");
+        const userPhoneInput = document.getElementById("userPhone");
+        const nameError = document.getElementById("nameError");
+        const phoneError = document.getElementById("phoneError");
+        const enterBtn = document.getElementById("enterBtn");
+
+        function validateForm() {
+            let isValid = true;
+            const name = userNameInput.value.trim();
+            const phone = userPhoneInput.value.trim();
+
+            if (name.length < 2) {
+                nameError.style.display = "block";
+                isValid = false;
+            } else {
+                nameError.style.display = "none";
+            }
+
+            if (!/^\d{11}$/.test(phone)) {
+                phoneError.style.display = "block";
+                isValid = false;
+            } else {
+                phoneError.style.display = "none";
+            }
+
+            return isValid;
+        }
+
+        function saveUserToLocal(name, phone) {
+            localStorage.setItem("baharatUser", JSON.stringify({ name, phone }));
+        }
+
+        function getUserFromLocal() {
+            const user = localStorage.getItem("baharatUser");
+            if (user) return JSON.parse(user);
+            return null;
+        }
+
+        function showMainSite(user) {
+            currentUser = user;
+            document.getElementById("welcomeName").innerHTML = `${user.name} جان 🌟`;
+            loginPage.style.display = "none";
+            mainSite.style.display = "block";
+            document.body.style.padding = "1.5rem";
+            document.body.style.alignItems = "flex-start";
+            
+            showToast(`👋 سلام ${user.name} جان، به فروشگاه ادویه بهارات خوش آمدی!`);
+            
+            loadCart();
+            updateAll();
+        }
+
+        function logout() {
+            localStorage.removeItem("baharatUser");
+            localStorage.removeItem("baharatCartEmoji");
+            cart = [];
+            currentUser = { name: "", phone: "" };
+            loginPage.style.display = "flex";
+            mainSite.style.display = "none";
+            document.body.style.padding = "1rem";
+            document.body.style.alignItems = "center";
+            userNameInput.value = "";
+            userPhoneInput.value = "";
+        }
+
+        enterBtn.addEventListener("click", () => {
+            if (validateForm()) {
+                const name = userNameInput.value.trim();
+                const phone = userPhoneInput.value.trim();
+                saveUserToLocal(name, phone);
+                showMainSite({ name, phone });
+            }
+        });
+
+        const savedUser = getUserFromLocal();
+        if (savedUser) {
+            showMainSite(savedUser);
+        }
+
+        // ========== توابع سبد خرید و محصولات ==========
+        function showToast(msg) {
+            const toast = document.createElement("div");
+            toast.className = "toast-msg";
+            toast.innerHTML = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        function saveCart() { localStorage.setItem("baharatCartEmoji", JSON.stringify(cart)); updateCartUI(); }
+        function loadCart() { const saved = localStorage.getItem("baharatCartEmoji"); if (saved) cart = JSON.parse(saved); updateCartUI(); }
+
+        function updateCartUI() {
+            const total = cart.reduce((s, i) => s + i.price, 0);
+            document.getElementById("cartCount").innerText = cart.length;
+            document.getElementById("cartTotalPrice").innerText = total.toLocaleString() + " تومان";
+            const cartItemsDiv = document.getElementById("cartItemsList");
+            if (!cart.length) cartItemsDiv.innerHTML = "<div style='text-align:center;padding:20px;color:#ffffff;'>🛒 خالی است</div>";
+            else {
+                cartItemsDiv.innerHTML = cart.map((item, idx) => `
+                    <div style="display:flex; justify-content:space-between; background:#2a1f18; margin:8px 0; padding:8px; border-radius:20px; color:#ffffff;">
+                        <span>${item.emoji} ${item.name}</span>
+                        <span>${item.price.toLocaleString()} تومان</span>
+                        <button class="remove-item" data-idx="${idx}" style="background:#632c1e; border:none; border-radius:30px; padding:2px 10px; color:white; cursor:pointer;">❌</button>
+                    </div>
+                `).join('');
+                document.querySelectorAll('.remove-item').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const idx = parseInt(btn.dataset.idx);
+                        cart.splice(idx, 1);
+                        saveCart();
+                        updateCartUI();
+                        renderProductGrid();
+                        showToast("محصول حذف شد");
+                    });
+                });
+            }
+            document.getElementById("sidebarTotalPrice").innerText = total.toLocaleString() + " تومان";
+        }
+
+        function addToCart(product) {
+            cart.push({ id: product.id, name: product.name, price: product.price, emoji: product.emoji });
+            saveCart();
+            updateCartUI();
+            showToast(`${product.emoji} ${product.name} به سبد اضافه شد`);
+        }
+
+        function getFiltered() {
+            let filtered = [...PRODUCTS];
+            if (activeCategory !== "all") filtered = filtered.filter(p => p.cat === activeCategory);
+            if (searchQuery.trim()) {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+            }
+            return filtered;
+        }
+
+        function renderProductGrid() {
+            const filtered = getFiltered();
+            document.getElementById("resultCount").innerText = `${filtered.length} محصول`;
+            const grid = document.getElementById("productsGrid");
+            if (!filtered.length) { grid.innerHTML = "<div class='no-results' style='text-align:center;padding:2rem;color:#ffffff;'>🔍 یافت نشد</div>"; return; }
+            grid.innerHTML = filtered.map(p => `
+                <div class="product-card">
+                    <div class="product-header">
+                        <div class="product-emoji">${p.emoji}</div>
+                        <div class="product-name">${p.name}</div>
+                    </div>
+                    <div class="product-category">${p.cat}</div>
+                    <div class="product-desc">${p.desc}</div>
+                    <div class="price-buy">
+                        <span class="price">${p.price.toLocaleString()} تومان</span>
+                        <button class="add-to-cart" data-id="${p.id}">➕ خرید</button>
+                    </div>
+                </div>
+            `).join('');
+            document.querySelectorAll('.add-to-cart').forEach(btn => {
+                const id = parseInt(btn.dataset.id);
+                const prod = PRODUCTS.find(p => p.id === id);
+                if (prod) btn.addEventListener('click', (e) => { e.stopPropagation(); addToCart(prod); });
+            });
+        }
+
+        function renderAd() { 
+            const top = PRODUCTS.filter(p => p.intensity >= 93).slice(0, 4);
+            document.getElementById("adProductsContainer").innerHTML = top.map(s => `
+                <div class="ad-card" onclick="window.showToast?.('✨ ${s.name} ویژه ✨')">
+                    <div class="ad-emoji">${s.emoji}</div>
+                    <b>${s.name}</b>
+                </div>
+            `).join('');
+        }
+
+        function updateAll() { renderProductGrid(); renderAd(); }
+
+        // رویدادهای صفحه اصلی
+        document.getElementById("logoutBtn")?.addEventListener("click", logout);
+        document.getElementById("cartWidget")?.addEventListener("click", () => { document.getElementById("cartSidebar").classList.add("open"); document.getElementById("cartOverlay").classList.add("show"); });
+        document.getElementById("closeCartBtn")?.addEventListener("click", () => { document.getElementById("cartSidebar").classList.remove("open"); document.getElementById("cartOverlay").classList.remove("show"); });
+        document.getElementById("cartOverlay")?.addEventListener("click", () => { document.getElementById("cartSidebar").classList.remove("open"); document.getElementById("cartOverlay").classList.remove("show"); });
+        document.getElementById("checkoutBtn")?.addEventListener("click", () => { if (!cart.length) showToast("سبد خالی"); else { alert(`✅ خرید ${cart.length} قلم با مبلغ ${cart.reduce((s,i)=>s+i.price,0).toLocaleString()} تومان ثبت شد`); cart = []; saveCart(); updateCartUI(); updateAll(); document.getElementById("cartSidebar").classList.remove("open"); document.getElementById("cartOverlay").classList.remove("show"); showToast("سفارش ثبت شد"); } });
+        
+        document.querySelectorAll("[data-filter]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                activeCategory = btn.dataset.filter;
+                document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                updateAll();
+            });
+        });
+        const searchInp = document.getElementById("searchInput");
+        if(searchInp) {
+            searchInp.addEventListener("input", (e) => { searchQuery = e.target.value; updateAll(); });
+            document.getElementById("clearSearchBtn")?.addEventListener("click", () => { searchInp.value = ""; searchQuery = ""; updateAll(); });
+        }
+        window.showToast = showToast;
+    </script>
+</body>
+</html>
